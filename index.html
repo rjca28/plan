@@ -179,6 +179,10 @@ a.btn{display:inline-flex;align-items:center;font-weight:600;border-radius:8px;p
 .mxrow{display:grid;grid-template-columns:5em 7em minmax(12em,1.6fr) 10em minmax(12em,2fr) 36px;gap:6px;align-items:end;margin-bottom:6px}
 @media(max-width:700px){.mxrow{grid-template-columns:1fr 1fr;padding-bottom:8px;border-bottom:1px dashed var(--line)}}
 
+.gpbar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);border-left:5px solid var(--rope,#BA7517);background:var(--panel);font-size:14px}
+.gpbar.gpon{border-left-color:#185FA5;background:color-mix(in srgb,#185FA5 8%,var(--panel))}.gpbar.gpind{border-left-color:#94a3b8}.gpbar span{flex:1 1 300px}
+.gpline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 4px}.gind{font-size:11px;font-weight:600;background:#e2e8f0;color:#334155;border-radius:6px;padding:1px 6px}.gfol{color:#185FA5;font-weight:700}
+.rt td{white-space:pre-line;vertical-align:top}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -223,6 +227,7 @@ a.btn{display:inline-flex;align-items:center;font-weight:600;border-radius:8px;p
     <button class="sm" id="delAth" type="button">Apagar</button>
     <span class="sync" id="sync">Só neste browser</span>
   </div>
+  <div id="gpBar"></div>
   <ol class="flow" id="flow" aria-label="Fluxo de planeamento"></ol>
 </header>
 
@@ -322,13 +327,16 @@ a.btn{display:inline-flex;align-items:center;font-weight:600;border-radius:8px;p
 </section>
 
 <section id="v-relatorios" class="view band">
-  <div class="repbar"><div><label for="rep-mac">Âmbito dos mapas</label><select id="rep-mac"></select></div><div><label for="rep-wk">Semana do microciclo detalhado</label><select id="rep-wk"></select></div></div>
+  <div class="repbar"><div><label for="rep-mac">Âmbito dos mapas</label><select id="rep-mac"></select></div><div><label for="rep-wk">Semana do microciclo detalhado</label><select id="rep-wk"></select></div><div><label for="rep-ses">Sessões completas a exportar</label><select id="rep-ses"><option value="wk">Microciclo escolhido</option><option value="meso">Mesociclo do microciclo escolhido</option><option value="sc">Todos os microciclos do âmbito</option></select></div><div><label for="rep-fses">Sessões no relatório completo</label><select id="rep-fses"><option value="all">Todas as semanas do âmbito</option><option value="wk">Só o microciclo escolhido</option><option value="none">Não incluir</option></select></div></div>
   <div class="repgrid">
     <article class="repcard"><div class="repico" aria-hidden="true">▤</div><h3>Macroestrutura</h3><p>Síntese dos macrociclos e planograma da época: períodos, fases, mesociclos, microciclos, volume, carga, competições, avaliações e força.</p><div class="btns"><button class="sm" type="button" data-rep="macro|docx">Word</button><button class="sec sm" type="button" data-rep="macro|pdf">PDF</button><button class="x" type="button" data-prev="macro">Pré-visualizar</button></div></article>
     <article class="repcard"><div class="repico" aria-hidden="true">▥</div><h3>Mesociclos</h3><p>Cada mesociclo com fase, foco, datas, volume, distribuição por grupos de zonas, sequência de microciclos, força e avaliações.</p><div class="btns"><button class="sm" type="button" data-rep="meso|docx">Word</button><button class="sec sm" type="button" data-rep="meso|pdf">PDF</button><button class="x" type="button" data-prev="meso">Pré-visualizar</button></div></article>
     <article class="repcard"><div class="repico" aria-hidden="true">▦</div><h3>Microciclos</h3><p>Semana a semana: tipo de microciclo, km, sessões, carga e quilómetros por zona, competições e testes.</p><div class="btns"><button class="sm" type="button" data-rep="micro|docx">Word</button><button class="sec sm" type="button" data-rep="micro|pdf">PDF</button><button class="x" type="button" data-prev="micro">Pré-visualizar</button></div></article>
     <article class="repcard"><div class="repico" aria-hidden="true">◫</div><h3>Microciclo detalhado</h3><p>A semana escolhida dia a dia (manhã, tarde, seco), com as séries principais, magnitude e distribuição por zonas.</p><div class="btns"><button class="sm" type="button" data-rep="det|docx">Word</button><button class="sec sm" type="button" data-rep="det|pdf">PDF</button><button class="x" type="button" data-prev="det">Pré-visualizar</button></div></article>
     <article class="repcard"><div class="repico" aria-hidden="true">❏</div><h3>Dossier completo</h3><p>Macroestrutura, mesociclos e microciclos num único documento, para arquivo ou entrega à Direção Técnica.</p><div class="btns"><button class="sm" type="button" data-rep="all|docx">Word</button><button class="sec sm" type="button" data-rep="all|pdf">PDF</button><button class="x" type="button" data-prev="all">Pré-visualizar</button></div></article>
+    <article class="repcard"><div class="repico" aria-hidden="true">☰</div><h3>Sessões de treino completas</h3><p>Todas as sessões de cada microciclo, dia a dia: aquecimento, séries com ritmos, FC e lactato, retorno à calma, magnitude e seco. Escolha o microciclo, o mesociclo ou todo o âmbito.</p><div class="btns"><button class="sm" type="button" data-rep="ses|docx">Word</button><button class="sec sm" type="button" data-rep="ses|pdf">PDF</button><button class="x" type="button" data-prev="ses">Pré-visualizar</button></div></article>
+    <article class="repcard"><div class="repico" aria-hidden="true">✦</div><h3>Relatório completo (9 passos)</h3><p>Perfil, testes e ritmos, calendário e modelo, macroestrutura, mesociclos, microciclos, sessões, controlo e avaliação e decisões técnicas, do plano ativo (nadador ou grupo).</p><div class="btns"><button class="sm" type="button" data-rep="full|docx">Word</button><button class="sec sm" type="button" data-rep="full|pdf">PDF</button><button class="x" type="button" data-prev="full">Pré-visualizar</button></div></article>
+    <article class="repcard"><div class="repico" aria-hidden="true">⧉</div><h3>Relatório completo de todos os grupos</h3><p>Os 9 passos para cada grupo de treino num só documento, um capítulo por grupo. Usa o plano do grupo ou, se ainda não existir, o plano de um nadador do grupo como referência.</p><div class="btns"><button class="sm" type="button" data-rep="grp|docx">Word</button><button class="sec sm" type="button" data-rep="grp|pdf">PDF</button><button class="x" type="button" data-prev="grp">Pré-visualizar</button></div></article>
   </div>
   <h3 style="margin-top:22px">Pré-visualização <span class="tag" id="prevTag"></span></h3>
   <div class="card prev" id="repPrev"></div>
@@ -1170,7 +1178,7 @@ const xe=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/
 const hexRGB=h=>{h=(hexOf(h)||'#ffffff').replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
 async function toDocx(B,opt={}){await loadLib(['jszip@3.10.1/dist/jszip.min.js']);
  const land=!!opt.land,PW=land?15398:9638,F='Calibri';
- const run=(t,o={})=>`<w:r><w:rPr><w:rFonts w:ascii="${F}" w:hAnsi="${F}" w:cs="${F}"/>${o.b?'<w:b/>':''}<w:sz w:val="${o.sz||20}"/>${o.c?`<w:color w:val="${o.c}"/>`:''}</w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
+ const run=(t,o={})=>`<w:r><w:rPr><w:rFonts w:ascii="${F}" w:hAnsi="${F}" w:cs="${F}"/>${o.b?'<w:b/>':''}<w:sz w:val="${o.sz||20}"/>${o.c?`<w:color w:val="${o.c}"/>`:''}</w:rPr><w:t xml:space="preserve">${xe(t).split('\n').join('</w:t><w:br/><w:t xml:space="preserve">')}</w:t></w:r>`;
  const par=(r,o={})=>`<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}${o.bd?`<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="${o.bd}"/></w:pBdr>`:''}<w:spacing w:before="${o.bf||0}" w:after="${o.af??80}"/>${o.ind?'<w:ind w:left="360" w:hanging="240"/>':''}${o.al==='c'?'<w:jc w:val="center"/>':''}</w:pPr>${r}</w:p>`;
  const bd='<w:top w:val="single" w:sz="4" w:color="C9D3DD"/><w:left w:val="single" w:sz="4" w:color="C9D3DD"/><w:bottom w:val="single" w:sz="4" w:color="C9D3DD"/><w:right w:val="single" w:sz="4" w:color="C9D3DD"/><w:insideH w:val="single" w:sz="4" w:color="C9D3DD"/><w:insideV w:val="single" w:sz="4" w:color="C9D3DD"/>';
  const tbl=t=>{const ws=t.w||t.head.map(()=>1),sum=ws.reduce((a,b)=>a+b,0),cw=ws.map(x=>Math.floor(x/sum*PW)),sz=Math.round((t.fs||(land?8:8.5))*2);
@@ -1197,7 +1205,7 @@ async function toPdf(B,opt={}){await loadLib(['jspdf@2.5.1/dist/jspdf.umd.min.js
  B.forEach(b=>{if(b.h1){txt(b.h1,15,1,[4,44,83]);d.setDrawColor(186,117,23);d.setLineWidth(.6);d.line(M,y-2,M+Wm,y-2);y+=2}else if(b.h2){y+=2;need(14);txt(b.h2,11,1,[24,95,165]);y+=.5}else if(b.h3){y+=2;need(12);txt(b.h3,10,1)}else if(b.p){txt(b.p,land?7.5:9,0,[61,79,97]);y+=1.5}else if(b.list){b.list.forEach(l=>{txt('- '+l,9)});y+=1}else if(b.pb){d.addPage();band();y=M+6}
   else if(b.table&&b.table.body.length){const t=b.table,ws=t.w||t.head.map(()=>1),sum=ws.reduce((a,c)=>a+c,0),cs={};ws.forEach((v,i)=>cs[i]={cellWidth:v/sum*Wm});
    d.autoTable({head:[t.head.map(x=>conv(x,1))],body:t.body.map(r=>r.map(x=>conv(x,0))),startY:y,margin:{left:M,right:M,top:M+4,bottom:12},tableWidth:Wm,columnStyles:cs,styles:{fontSize:t.fs||(land?7.5:8),cellPadding:t.fs&&t.fs<7?.8:1.1,lineColor:[201,211,221],lineWidth:.15,overflow:'linebreak',valign:'middle'},headStyles:{fillColor:[4,44,83],textColor:[255,255,255],fontStyle:'bold'},rowPageBreak:'avoid',didDrawPage:()=>band()});y=d.lastAutoTable.finalY+4}});
- const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(7);d.setTextColor(81,98,115);d.text(pdfS(`FPN · Planeador de Treino · ${S.a.nome} · ${iso(TODAY)} · ${i}/${n}`),PW-M,PH0-5,{align:'right'})}
+ const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(7);d.setTextColor(81,98,115);d.text(pdfS(`FPN · Planeador de Treino · ${opt.foot||S.a.nome} · ${iso(TODAY)} · ${i}/${n}`),PW-M,PH0-5,{align:'right'})}
  return d.output('blob')}
 
 
@@ -1409,7 +1417,7 @@ function pgLegendHTML(){return Object.entries(MICC).map(([k,c])=>`<span><i class
 
 /* ---- blocos de relatório ---- */
 function idLine(){const W=PLAN.weeks;if(!W.length)return '';return `${ESP[S.a.esp].n} ${S.a.estilo.toLowerCase()} · ${ETAPA[S.a.etapa].n} · grupo ${S.grupo||'—'} · ${(()=>{const M=macros().filter(o=>o.M);const ms=[...new Set(M.map(o=>o.M.model+'|'+o.M.carga+'|'+o.M.T))];return ms.length>1?'modelos por macrociclo: '+M.map(o=>`M${o.mi+1} ${mshort(o.M.model)} (${cshort(o.M.carga)}, taper ${o.M.T} sem.)`).join('; '):`modelo ${mshort(eff('modelo'))} · dinâmica ${cshort(eff('carga'))} · taper ${eff('taper')} sem.`})()} · ${dm(W[0].mon)}/${new Date(W[0].mon).getUTCFullYear()} a ${dm(W[W.length-1].mon+6*DAY)}/${new Date(W[W.length-1].mon).getUTCFullYear()} · ${W.length} semanas · ${Math.round(kmOf(W))} km · média ${fmtKm(PLAN.mean||0)} km/sem`}
-const repTitle=k=>({macro:'Mapa da macroestrutura',meso:'Mapa dos mesociclos',micro:'Mapa dos microciclos',det:'Microciclo detalhado',all:'Dossier de planeamento'}[k]);
+const repTitle=k=>({macro:'Mapa da macroestrutura',meso:'Mapa dos mesociclos',micro:'Mapa dos microciclos',det:'Microciclo detalhado',all:'Dossier de planeamento',ses:'Sessões de treino completas',full:'Relatório completo do planeamento',grp:'Relatório completo por grupo de treino'}[k]);
 function macroTable(list){return{head:['Macrociclo','Competição principal','Modelo','Dinâmica','Início','Fim','Sem.','Prep.','Taper','Km total','Km/sem','Aeróbio','Resist. vel.','Velocidade','Ritmo prova'],w:[1.2,3.2,1.7,.9,.9,.9,.6,.6,.6,.9,.8,.9,1,1,1],fs:8,
  body:list.map(o=>{const p=grpPct(o.ws);return [{t:`Macro ${o.mi+1}`,b:1},o.A?`${o.A.n} (${dm(o.A.t0)})`:'—',o.M?{t:mshort(o.M.model),fill:MODC[o.M.model]}:'—',{t:o.M?cshort(o.M.carga):'—',al:'c'},dm(o.ws[0].mon),dm(o.ws[o.ws.length-1].mon+6*DAY),{t:String(o.ws.length),al:'c'},{t:String(o.M?o.M.body:'—'),al:'c'},{t:String(o.M?o.M.T:'—'),al:'c'},{t:String(Math.round(kmOf(o.ws))),al:'c'},{t:fmtKm(kmOf(o.ws)/o.ws.length),al:'c'},{t:p[1]+'%',al:'c'},{t:p[2]+'%',al:'c'},{t:p[3]+'%',al:'c'},{t:p[4]+'%',al:'c'}]})}}
 function pgTable(W){const lab=(t)=>({t,b:1,fill:'#EEF3F8'});const C=(ws,o)=>({span:ws.length,...o});
@@ -1448,14 +1456,14 @@ function detBlocks(w){const ss=genWeek(w),B=[{h1:`${repTitle('det')} — semana 
  B.push({h2:'Distribuição por zonas'},{table:{head:['Zona','Descrição','Km','%','Ritmo /100','FC','Lactato'],w:[1,4,1,1,1.4,1.6,1.4],fs:8,body:ZN.filter(z=>(w.z[z]||0)>0).map(z=>[{t:zlab(z),fill:hexOf(`var(--${z})`)},ZI[z].n,{t:fmtKm(w.z[z]/1000),al:'c'},{t:Math.round(w.z[z]/(w.km*10))+'%',al:'c'},{t:z==='AER'?'suave':pace(z,100),al:'c'},fcInd(z),ZI[z].la])}});
  B.push({p:'Cor das sessões = magnitude da carga (1 baixa … 5 extrema; Navarro & Rivas). Recuperação após sessão alta: 48–72 h.'});return B}
 function repBlocks(k,sel){const w=PLAN.weeks[REPW!=null&&PLAN.weeks[REPW]?REPW:selW().i];
- if(k==='macro')return macroBlocks(sel);if(k==='meso')return mesoBlocks(sel);if(k==='micro')return microBlocks(sel);if(k==='det')return detBlocks(w);
+ if(k==='macro')return macroBlocks(sel);if(k==='meso')return mesoBlocks(sel);if(k==='micro')return microBlocks(sel);if(k==='det')return detBlocks(w);if(k==='ses')return sesBlocks(w,sel);if(k==='full')return fullBlocks(sel,{ses:$('#rep-fses')?.value||'all',mon:w.mon});if(k==='grp')return grpReportBlocks();
  return [...macroBlocks(sel),{pb:1},...mesoBlocks(sel),{pb:1},...microBlocks(sel)]}
 function blocksHTML(B){const cellH=(x,h)=>{const o=typeof x==='object'&&x!==null?x:{t:x};const st=(o.fill?`background:${o.fill};color:#${txtOn(o.fill)};`:'')+(o.al?'text-align:center;':'')+(o.b&&!h?'font-weight:600;':'');return `<${h?'th':'td'}${o.span>1?` colspan="${o.span}"`:''}${st?` style="${st}"`:''}>${esc(o.t??'')}</${h?'th':'td'}>`};
  return B.map(b=>b.h1?`<h2>${esc(b.h1)}</h2>`:b.h2?`<h3>${esc(b.h2)}</h3>`:b.h3?`<h4>${esc(b.h3)}</h4>`:b.p?`<p class="hint">${esc(b.p)}</p>`:b.list?`<ul>${b.list.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:b.pb?'<hr style="border:0;border-top:2px dashed var(--line);margin:18px 0">':b.table?`<div class="scroll"><table class="rt"><thead><tr>${b.table.head.map(x=>cellH(x,1)).join('')}</tr></thead><tbody>${b.table.body.map(r=>`<tr>${r.map(x=>cellH(x,0)).join('')}</tr>`).join('')}</tbody></table></div>`:'').join('')}
 const TOAST={set textContent(v){const t=$('#toast');if(!t)return;t.textContent=v;t.classList.add('on');clearTimeout(TOAST.tm);TOAST.tm=setTimeout(()=>t.classList.remove('on'),v==='A preparar…'?15000:4000)}};
-function doReport(k,f){if(!PLAN.weeks.length){TOAST.textContent='Sem plano para exportar.';return}const sel=macSel(),B=repBlocks(k,sel);
+function doReport(k,f){if(k==='grp')return doGrpReport(f);if(!PLAN.weeks.length){TOAST.textContent='Sem plano para exportar.';return}const sel=macSel(),B=repBlocks(k,sel);
  const w=PLAN.weeks[REPW!=null&&PLAN.weeks[REPW]?REPW:selW().i];
- const base=fname(`${{macro:'Mapa_Macroestrutura',meso:'Mapa_Mesociclos',micro:'Mapa_Microciclos',det:'Microciclo_semana_'+(w.i+1),all:'Dossier_Planeamento'}[k]}_${S.a.nome}${sel!==''?'_Macro'+(+sel+1):''}`);
+ const base=fname(`${{macro:'Mapa_Macroestrutura',meso:'Mapa_Mesociclos',micro:'Mapa_Microciclos',det:'Microciclo_semana_'+(w.i+1),all:'Dossier_Planeamento',ses:'Sessoes_Completas',full:'Relatorio_Completo'}[k]}_${S.a.nome}${sel!==''?'_Macro'+(+sel+1):''}`);
  TOAST.textContent='A preparar…';(f==='docx'?toDocx(B,{land:1,title:repTitle(k)}):toPdf(B,{land:1,title:repTitle(k)})).then(b=>saveFile(base+'.'+f,b,TOAST)).catch(()=>{TOAST.textContent='Não foi possível carregar o gerador de ficheiros (sem ligação?).'})}
 function renderRep(){const sm=$('#rep-mac');if(!sm)return;const cur=sm.value;const M=macros();
  sm.innerHTML=`<option value="">Época completa</option>`+M.map(o=>`<option value="${o.mi}">Macrociclo ${o.mi+1}${o.A?' — '+esc(o.A.n):''}</option>`).join('');if([...sm.options].some(o=>o.value===cur))sm.value=cur;
@@ -1485,14 +1493,15 @@ function sortMacros(){const idx=S.e.macros.map((m,i)=>i).sort((a,b)=>(S.e.macros
 /* ---- grupos de treino ---- */
 const GESP={vel:['Velocidade','50–100 m','#e2231a'],mf:['Meio-fundo','200–400 m','#185FA5'],fd:['Fundo','800–1500 m','#042C53'],ow:['Águas abertas','5–25 km','#0e9f8e'],est:['Estilos','200–400 m estilos','#7b3fa6'],mix:['Misto','várias distâncias','#BA7517']};
 const athG=x=>/E$/.test(x.a.esp)?'est':(ESP[x.a.esp]?.g||'mf');
-const setGrp=(x,n)=>{x.grupo=n;if(x.shared)pushAth(x)};
+const setGrp=(x,n)=>{x.grupo=n;if(!x.gp){const gp=DB.atletas.find(q=>q.gp&&q.grupo===n);if(gp&&x.gfol!==false)gpApply(gp,x)}if(x.shared)pushAth(x)};
 function renderGroups(){const el=$('#grpBoard');if(!el)return;const gs=$('#g-esp');if(!gs.options.length)gs.innerHTML=Object.entries(GESP).map(([k,v])=>`<option value="${k}">${v[0]} (${v[1]})</option>`).join('');
- const G0=DB.fpn.grupos||[];const names=new Set(G0.map(g=>g.nome));const orphan=DB.atletas.filter(x=>!names.has(x.grupo));
- const chip=x=>{const g=G0.find(q=>q.nome===x.grupo);const off=g&&g.esp!=='mix'&&athG(x)!==g.esp;return `<li><button class="gchip" type="button" data-gopen="${esc(x.id)}" title="Abrir ${esc(x.a.nome)}">${esc(x.a.nome)} <small>${esc(ESP[x.a.esp]?.n||'')} ${esc(x.a.estilo.toLowerCase())}</small>${off?' <span class="gwarn" title="Especialidade diferente da do grupo">≠</span>':''}${x.id===S.id?' <span class="tag">ativo</span>':''}</button>${g?`<button class="x" type="button" data-gout="${esc(x.id)}" aria-label="Retirar ${esc(x.a.nome)} do grupo">✕</button>`:''}</li>`};
- el.innerHTML=G0.map((g,i)=>{const mem=DB.atletas.filter(x=>x.grupo===g.nome),c=(GESP[g.esp]||GESP.mix)[2],out=DB.atletas.filter(x=>x.grupo!==g.nome);
+ const G0=DB.fpn.grupos||[];const names=new Set(G0.map(g=>g.nome));const orphan=REAL().filter(x=>!names.has(x.grupo));
+ const chip=x=>{const g=G0.find(q=>q.nome===x.grupo);const off=g&&g.esp!=='mix'&&athG(x)!==g.esp;return `<li><button class="gchip" type="button" data-gopen="${esc(x.id)}" title="Abrir ${esc(x.a.nome)}">${esc(x.a.nome)}${gpOf(x.grupo)?(x.gfol===false?' <span class="gind">individual</span>':' <span class="gfol" title="Segue o plano do grupo">⇄</span>'):''} <small>${esc(ESP[x.a.esp]?.n||'')} ${esc(x.a.estilo.toLowerCase())}</small>${off?' <span class="gwarn" title="Especialidade diferente da do grupo">≠</span>':''}${x.id===S.id?' <span class="tag">ativo</span>':''}</button>${g?`<button class="x" type="button" data-gout="${esc(x.id)}" aria-label="Retirar ${esc(x.a.nome)} do grupo">✕</button>`:''}</li>`};
+ el.innerHTML=G0.map((g,i)=>{const mem=REAL().filter(x=>x.grupo===g.nome),c=(GESP[g.esp]||GESP.mix)[2],out=REAL().filter(x=>x.grupo!==g.nome),gpx=gpOf(g.nome);
   return `<section class="gcol" style="--gc:${c}"><header><input data-gname="${i}" value="${esc(g.nome)}" aria-label="Nome do grupo"><button class="x" type="button" data-gdel="${i}" aria-label="Apagar grupo ${esc(g.nome)}">✕</button></header>
   <div class="gmeta"><span class="tag" style="background:${c};color:#fff">${esc((GESP[g.esp]||GESP.mix)[0])}</span><span class="hint">${esc((GESP[g.esp]||GESP.mix)[1])} · ${mem.length} nadador(es)</span></div>
   <label style="margin-top:6px">Treinador<input data-gtr="${i}" value="${esc(g.trein||'')}" placeholder="—"></label>
+  <div class="gpline">${gpx?`<button class="sm" type="button" data-gplan="${i}">Abrir o plano do grupo</button><span class="hint">${gpFollowers(gpx).length} de ${mem.length} seguem o plano</span>`:`<button class="sec sm" type="button" data-gplan="${i}">Criar plano do grupo</button><span class="hint">plano próprio para este grupo</span>`}</div>
   <ul class="glist">${mem.map(chip).join('')||'<li class="hint">Sem nadadores.</li>'}</ul>
   <select data-gin="${i}" aria-label="Incluir nadador em ${esc(g.nome)}"><option value="">+ incluir nadador…</option>${out.map(x=>`<option value="${esc(x.id)}">${esc(x.a.nome)} · ${esc(ESP[x.a.esp]?.n||'')}${x.grupo?' (de '+esc(x.grupo)+')':''}</option>`).join('')}</select></section>`}).join('')
  +(orphan.length?`<section class="gcol" style="--gc:#94a3b8"><header><b>Sem grupo definido</b></header><div class="gmeta"><span class="hint">${orphan.length} nadador(es); grupo atual indicado na ficha</span></div><ul class="glist">${orphan.map(chip).join('')}</ul></section>`:'')
@@ -1511,8 +1520,8 @@ function grpMacClick(t){const G0=DB.fpn.grupos=DB.fpn.grupos||[];
  if(t.dataset.macdel!=null){const i=+t.dataset.macdel;S.e.macros.splice(i,1);S.e.macm=shiftIdx(S.e.macm,i);delete S.e.meso;if(!S.e.macros.length)delete S.e.macros;edited();return true}
  if(t.id==='gAdd'){const n=$('#g-nome').value.trim();if(!n){$('#g-nome').focus();return true}if(G0.some(g=>g.nome===n)){TOAST.textContent='Já existe um grupo com esse nome.';return true}G0.push({nome:n,esp:$('#g-esp').value,trein:$('#g-tr').value.trim()});$('#g-nome').value='';$('#g-tr').value=''}
  else if(t.id==='gTpl'){let k=0;['vel','mf','fd','ow'].forEach(e=>{const n=GESP[e][0];if(!G0.some(g=>g.nome===n)){G0.push({nome:n,esp:e,trein:''});k++}});TOAST.textContent=k?`${k} grupo(s)-tipo criado(s).`:'Os grupos-tipo já existem.'}
- else if(t.id==='gAuto'){const names=new Set(G0.map(g=>g.nome));let k=0;DB.atletas.filter(x=>!names.has(x.grupo)).forEach(x=>{const g=G0.find(q=>q.esp===athG(x))||G0.find(q=>q.esp==='mix');if(g){setGrp(x,g.nome);k++}});TOAST.textContent=k?`${k} nadador(es) distribuído(s) pela especialidade.`:'Nenhum nadador por distribuir (ou falta o grupo da especialidade).'}
- else if(t.dataset.gdel!=null){const i=+t.dataset.gdel,g=G0[i];if(!g)return true;if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Apagar?';setTimeout(()=>{t.dataset.arm='';t.textContent='✕'},4000);return true}DB.atletas.filter(x=>x.grupo===g.nome).forEach(x=>setGrp(x,'Sem grupo'));G0.splice(i,1)}
+ else if(t.id==='gAuto'){const names=new Set(G0.map(g=>g.nome));let k=0;REAL().filter(x=>!names.has(x.grupo)).forEach(x=>{const g=G0.find(q=>q.esp===athG(x))||G0.find(q=>q.esp==='mix');if(g){setGrp(x,g.nome);k++}});TOAST.textContent=k?`${k} nadador(es) distribuído(s) pela especialidade.`:'Nenhum nadador por distribuir (ou falta o grupo da especialidade).'}
+ else if(t.dataset.gdel!=null){const i=+t.dataset.gdel,g=G0[i];if(!g)return true;if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Apagar?';setTimeout(()=>{t.dataset.arm='';t.textContent='✕'},4000);return true}{const gp=gpOf(g.nome);if(gp){DB.atletas=DB.atletas.filter(a=>a!==gp);if(rdb&&gp.shared)rdb.doc('atletas/'+gp.id).delete().catch(()=>{});if(S===gp){S=REAL()[0];DB.cur=S.id}}}DB.atletas.filter(x=>x.grupo===g.nome).forEach(x=>setGrp(x,'Sem grupo'));G0.splice(i,1)}
  else if(t.dataset.gout!=null){const x=DB.atletas.find(a=>a.id===t.dataset.gout);if(x)setGrp(x,'Sem grupo')}
  else if(t.dataset.gopen!=null){switchAth(t.dataset.gopen);return true}
  else return false;
@@ -1639,7 +1648,95 @@ function renderTaperEval(){const el=$('#taperEval');if(!el)return;const g=TGAIN[
  const R=macros().filter(o=>o.A&&o.A.t0<=TODAY+DAY).map(o=>{const t0=taperStartOf(o.mi);const pre=t0?specBest(t0-42*DAY,t0):null,post=specBest(o.A.t0-3*DAY,o.A.t0+8*DAY);return {o,pre,post,dl:pre&&post?(pre.t/post.t-1)*100:null}});
  el.innerHTML=R.length?`<table class="stack"><thead><tr><th>Competição</th><th>Forma do taper</th><th class="n">Melhor marca pré-taper</th><th class="n">Marca na competição</th><th class="n">Ganho</th><th>Leitura</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.o.A.n)} (${dm(r.o.A.t0)})</td><td>${esc(tshort((macOv(r.o.mi).tforma)||S.e.tforma||'prog'))}</td><td class="n">${r.pre?ft(r.pre.t):'—'}</td><td class="n">${r.post?ft(r.post.t):'—'}</td><td class="n">${r.dl==null?'—':(r.dl>=0?'+':'')+f2(r.dl,1)+'%'}</td><td>${r.dl==null?'Registe resultados antes do taper e na competição.':r.dl>=g[0]+g[1]?'Acima do típico: manter o modelo':r.dl>=g[0]-g[1]?'Dentro do típico':r.dl>0?'Abaixo do típico: rever duração ou forma do taper':'Sem ganho: rever o taper e a carga prévia'}</td></tr>`).join('')}</tbody></table><p class="hint">Ganho = melhor marca na especialidade nas 6 semanas antes do taper face à marca na competição. Referência: ${f2(g[0],1)}% ± ${f2(g[1],1)} (nadadores olímpicos, Mujika et al. 2002, em Mujika 2009). Use estes resultados para individualizar a duração e a forma do próximo taper.</p>`:'<p class="hint">Ainda sem competições A realizadas nesta época.</p>'}
 
-function renderFlowAll(){const W=PLAN.weeks;renderMacModel();renderGroups();renderMxEd();renderDist();renderTaperEval();
+/* ---- planos por grupo de treino ---- */
+const REAL=()=>DB.atletas.filter(x=>!x.gp);
+const gpOf=n=>DB.atletas.find(x=>x.gp&&x.grupo===n);
+const gpSig=x=>JSON.stringify([x.e,x.wk,x.a.km,x.a.ses,x.a.seco,x.a.pisc]);
+const gpMembers=gp=>REAL().filter(x=>x.grupo===gp.grupo);
+const gpFollowers=gp=>gpMembers(gp).filter(x=>x.gfol!==false);
+const jclone=o=>JSON.parse(JSON.stringify(o??null));
+function gpApply(gp,x){if(!x._own&&x.gfol==null)x._own={e:jclone(x.e),wk:jclone(x.wk),a:{km:x.a.km,ses:x.a.ses,seco:x.a.seco,pisc:x.a.pisc}};
+ x.e=jclone(gp.e);x.wk=jclone(gp.wk);['km','ses','seco','pisc'].forEach(k=>x.a[k]=gp.a[k]);x.gfol=true;if(x.shared)pushAth(x)}
+function gpSync(gp){gpFollowers(gp).forEach(x=>{if(gpSig(x)!==gpSig(gp))gpApply(gp,x)})}
+function gpCreate(g){let x=gpOf(g.nome);if(x)return [x,0];const mem=REAL().filter(m=>m.grupo===g.nome);const seed=(S&&!S.gp&&S.grupo===g.nome)?S:mem[0];
+ const espK={vel:'100',mf:'200',fd:'1500',ow:'10k',est:'200E',mix:'200'}[g.esp]||'200';
+ x=seed?jclone(seed):ATH({a:{esp:espK,pb:{}}});
+ delete x._own;delete x.gfol;Object.assign(x,{id:uid(),gp:true,grupo:g.nome,sample:false,shared:!!rdb,reg:[],steps:[],tests:[],provas:[],well:[],aval:{},adj:{},hist:[],f:{},kmCal:1});
+ x.a.nome='Plano do grupo — '+g.nome;norm(x);DB.atletas.push(x);let n=0;mem.forEach(m=>{if(m.gfol!==false){gpApply(x,m);n++}});if(x.shared)pushAth(x);return [x,n]}
+function gpEdited(){if(!S)return;if(S.gp){gpSync(S);return}const gp=gpOf(S.grupo);if(gp&&S.gfol!==false&&gpSig(S)!==gpSig(gp)){S.gfol=false;TOAST.textContent=`${S.a.nome} passou a ter plano individual: deixou de seguir o plano do grupo ${S.grupo}.`}}
+function gpOnSwitch(x){if(x.gp)return;const gp=gpOf(x.grupo);if(gp&&x.gfol!==false&&gpSig(x)!==gpSig(gp))gpApply(gp,x)}
+function renderGpBar(){const el=$('#gpBar');if(!el)return;if(S.gp){const f=gpFollowers(S),m=gpMembers(S);
+  el.innerHTML=`<div class="gpbar gpon"><b>Plano do grupo ${esc(S.grupo)}</b><span>Época, competições, macrociclos, mesociclos, semanas e sessões deste plano passam para os nadadores que o seguem (${f.length} de ${m.length}${f.length?': '+esc(f.map(x=>x.a.nome).join(', ')):''}). Cada nadador mantém os seus ritmos, testes e registos. Os ritmos aqui mostrados são os do perfil de referência do grupo.</span></div>`;return}
+ const gp=gpOf(S.grupo);if(!gp){el.innerHTML='';return}
+ el.innerHTML=S.gfol!==false?`<div class="gpbar"><b>Segue o plano do grupo ${esc(S.grupo)}</b><span>A estrutura da época e as sessões vêm do plano do grupo; os ritmos são os deste nadador. Se alterar aqui a época, as semanas ou as sessões, o plano passa a individual.</span><span class="btns" style="margin:0"><button class="sm" type="button" data-gpgo="${esc(gp.id)}">Abrir o plano do grupo</button><button class="sec sm" type="button" id="gpDetach">Tornar individual</button></span></div>`
+ :`<div class="gpbar gpind"><b>Plano individual</b><span>O grupo ${esc(S.grupo)} tem plano próprio, mas este nadador segue um plano individual.</span><span class="btns" style="margin:0"><button class="sm" type="button" id="gpFollow">Seguir o plano do grupo</button>${S._own?'<button class="sec sm" type="button" id="gpRestore">Recuperar o plano anterior</button>':''}<button class="sec sm" type="button" data-gpgo="${esc(gp.id)}">Abrir o plano do grupo</button></span></div>`}
+function gpClick(t){const G0=DB.fpn.grupos=DB.fpn.grupos||[];
+ if(t.dataset.gplan!=null){const g=G0[+t.dataset.gplan];if(!g)return true;const[x,n]=gpCreate(g);if(n)TOAST.textContent=`Plano do grupo criado. ${n} nadador(es) passam a segui-lo; o plano anterior de cada um fica guardado.`;switchAth(x.id);location.hash='calendario';return true}
+ if(t.dataset.gpgo!=null){switchAth(t.dataset.gpgo);return true}
+ if(t.id==='gpDetach'){S.gfol=false;save();all();return true}
+ if(t.id==='gpFollow'){const gp=gpOf(S.grupo);if(gp){gpApply(gp,S);save();renderForm();all()}return true}
+ if(t.id==='gpRestore'){if(S._own){S.e=S._own.e;S.wk=S._own.wk||{};Object.assign(S.a,S._own.a);delete S._own;S.gfol=false;save();renderForm();all()}return true}
+ return false}
+
+/* ---- sessões completas por microciclo ---- */
+const MCF=['','#DBEAFE','#BFDBFE','#93C5FD','#FCA5A5','#E2231A'];
+function sesWeekBlocks(w){const ss=genWeek(w).slice().sort((a,b)=>a.d-b.d||(a.p<b.p?-1:1));const cd=w.comps.filter(c=>c.t!=='C');const cdays=cd.map(c=>Math.round((c.t0-w.mon)/DAY));
+ const secoDays=[0,2,4,1,3,5].filter(d=>!cdays.includes(d)).slice(0,w.seco);const o=S.wk[iso(w.mon)]||{};
+ const tests=weekTests(w).map(id=>tlib().find(t=>t.id===id)?.nome).filter(Boolean);
+ const rows=[];for(let d=0;d<7;d++){const c=cd.find(x=>Math.round((x.t0-w.mon)/DAY)===d);if(c)rows.push([{t:DAYS[d],b:1},'—',{t:'Competição',fill:'#E2231A'},`${c.t} — ${c.n}`]);
+  ss.filter(s=>s.d===d).forEach(s=>rows.push([{t:DAYS[d],b:1},s.p==='M'?'Manhã':'Tarde',{t:`${fmtKm(s.tot/1000)} km\nmagnitude ${s.mag}: ${MAG[s.mag]}\nrecuperação ${RECH[s.mag]}${s.custom?'\n(editada)':''}`,fill:MCF[s.mag]},sessOut(s).join('\n')]))}
+ if(w.seco&&SECO[w.fk]){const sc=SECO[w.fk];rows.push([{t:'Seco',b:1},secoDays.map(d=>DAYS[d]).join(', '),`${w.seco} sessões`,sc.t+'\n'+sc.ex.join('\n')])}
+ const B=[{h2:`Semana ${w.i+1} · ${dm(w.mon)}–${dm(w.mon+6*DAY)} · ${PH[w.ph].n} · microciclo de ${w.mic.toLowerCase()} · ${fmtKm(w.km)} km · carga ${Math.round(w.load)} UA`},
+  {p:[w.foco?'Foco: '+w.foco:'',tests.length?'Avaliação: '+tests.join(', '):'',o.nota?'Nota: '+o.nota:''].filter(Boolean).join(' · ')||`${w.ses} sessões de água e ${w.seco} de seco`}];
+ B.push(rows.length?{table:{head:['Dia','Turno','Volume e carga','Sessão completa'],w:[.7,.8,1.7,9],fs:7.5,body:rows}}:{p:'Semana sem sessões.'});return B}
+function sesWeeks(w,sel){const m=$('#rep-ses')?.value||'wk';if(m==='meso')return PLAN.weeks.filter(x=>x.mac===w.mac&&(x.meso??x.ph)===(w.meso??w.ph));if(m==='sc')return selWeeksBy(sel);return [w]}
+function sesBlocks(w,sel){const W=sesWeeks(w,sel);return [{h1:`Sessões de treino completas — ${S.a.nome}`},{p:idLine()},{p:`${W.length} microciclo(s): semana ${W[0].i+1}${W.length>1?' a '+(W[W.length-1].i+1):''} (${dm(W[0].mon)} a ${dm(W[W.length-1].mon+6*DAY)}). Ritmos por 100 m e FC individuais; cor = magnitude da carga (Navarro & Rivas).`},...W.flatMap(sesWeekBlocks)]}
+
+/* ---- relatório completo por passos ---- */
+function taperRows(){const g=TGAIN[S.a.sexo]||TGAIN.M;return macros().filter(o=>o.A&&o.A.t0<=TODAY+DAY).map(o=>{const t0=taperStartOf(o.mi);const pre=t0?specBest(t0-42*DAY,t0):null,post=specBest(o.A.t0-3*DAY,o.A.t0+8*DAY);const dl=pre&&post?(pre.t/post.t-1)*100:null;
+ return [o.A.n+' ('+dm(o.A.t0)+')',tshort((macOv(o.mi).tforma)||S.e.tforma||'prog'),pre?ft(pre.t):'—',post?ft(post.t):'—',dl==null?'—':(dl>=0?'+':'')+f2(dl,1)+'%',dl==null?'Sem marcas suficientes':dl>=g[0]+g[1]?'Acima do típico':dl>=g[0]-g[1]?'Dentro do típico':'Abaixo do típico']})}
+function fullBlocks(sel,o={}){const W=selWeeksBy(sel),a=S.a,gp=S.gp?S:gpOf(S.grupo);const step=(n,t)=>[{pb:1},{h1:`${n}. ${t}`}];
+ const B=[{h1:`Relatório completo do planeamento — ${o.title||a.nome}`},{p:idLine()},{p:`Âmbito: ${sel===''||sel==null?'época completa':'macrociclo '+(+sel+1)} · ${W.length} semanas (${dm(W[0].mon)} a ${dm(W[W.length-1].mon+6*DAY)}) · gerado em ${dm(TODAY)}`},
+  {list:FLOW.map((f,i)=>`${i+1}. ${f.n} — ${f.out}`)}];
+ // 1
+ const prof=[['Nome',a.nome],['Grupo de treino',(S.grupo||'—')+(S.gp?' (plano do grupo)':gp?(S.gfol!==false?' (segue o plano do grupo)':' (plano individual)'):'')],['Sexo',a.sexo==='F'?'Feminino':'Masculino'],['Etapa de formação',ETAPA[a.etapa]?.n||'—'],['Especialidade',`${ESP[a.esp]?.n||'—'} ${a.estilo.toLowerCase()}`],['Piscina',(a.pisc||'50')+' m'],['Volume de pico',`${a.km} km/semana`],['Sessões por semana',`${a.ses} de água + ${a.seco} de seco`],['Objetivo',a.alvo||'—'],['Mínimo / referência',a.minimo||'—'],['FC máxima / repouso',`${a.fcmax||'—'} / ${a.fcrep||'—'} bpm`]];
+ if(S.gp)prof.push(['Nadadores que seguem o plano',gpFollowers(S).map(x=>x.a.nome).join(', ')||'—'],['Nadadores com plano individual',gpMembers(S).filter(x=>x.gfol===false).map(x=>x.a.nome).join(', ')||'—']);
+ B.push(...step(1,'Perfil'),{table:{head:['Campo','Valor'],w:[2,7],body:prof.map(([k,v])=>[{t:k,b:1},v])}});
+ // 2
+ const pb=Object.entries(a.pb||{}).filter(([,v])=>v);B.push(...step(2,'Testes e ritmos'));
+ if(pb.length)B.push({h2:'Melhores marcas'},{table:{head:pb.map(([k])=>k+' m'),body:[pb.map(([,v])=>({t:v,al:'c'}))]}});
+ B.push({h2:'Ritmos, FC e lactato por zona'},{table:{head:['Zona','Objetivo','Rep. 100','Rep. 200','Rep. 400','FC individual','Lactato'],w:[1,4,1.1,1.1,1.1,1.6,1.3],fs:7.5,body:ZN.map(z=>[{t:zlab(z),fill:hexOf(`var(--${z})`)},ZI[z].n,{t:z==='AER'?'suave':pace(z,100),al:'c'},{t:['CALA','PALA','PLA','AER'].includes(z)?'—':pace(z,200),al:'c'},{t:['AEL','AEM','AEI','RP'].includes(z)?pace(z,400):'—',al:'c'},fcInd(z),ZI[z].la])}});
+ const T=(S.tests||[]).slice().sort((x,y)=>x.d<y.d?-1:1);if(T.length)B.push({h2:'Testes registados'},{table:{head:['Data','Teste','Valor'],w:[1.2,4,1.5],body:T.map(t=>[dm(pd(t.d)),t.n,{t:String(t.v),al:'c'}])}});
+ // 3
+ const TT={A:'A — principal',B:'B — preparação',C:'C — controlo',E:'Estágio',H:'Estágio em altitude'};
+ B.push(...step(3,'Calendário e modelo'),{h2:'Competições e estágios'},{table:{head:['Competição / estágio','Data','Tipo','Viagem e ambiente'],w:[4,1.2,1.8,4],body:(S.e.comps||[]).slice().sort((x,y)=>x.d<y.d?-1:1).map(c=>[c.n,dm(pd(c.d)),{t:TT[c.t]||c.t,fill:c.t==='A'?'#E2231A':c.t==='B'?'#f59e0b':''},[c.dur?`${c.dur} dias`:'',+c.fz?`${c.fz} fusos para ${c.dir==='O'?'oeste':'leste'}`:'',c.cal==='1'?'descoberta com calor':'',+c.alt?`${c.alt} m de altitude`:''].filter(Boolean).join(' · ')||'—'])}});
+ B.push({h2:'Modelo da época'},{table:{head:['Parâmetro','Opção'],w:[2.5,7],body:[['Início da época',dm(pd(S.e.inicio))],['Modelo de periodização',MODELO[eff('modelo')]||'—'],['Dinâmica da carga',cshort(eff('carga'))],['Taper',`${eff('taper')} semana(s) · ${TFORM[S.e.tforma||'prog']}`],['Sobrecarga pré-taper',S.e.otp?'Sim (+20% nas 4 semanas antes)':'Não'],['Transição final',`${S.e.trans||2} semana(s)`],['Divisão em macrociclos',Array.isArray(S.e.macros)&&S.e.macros.length?'Personalizada':'Automática (uma competição A por macrociclo)']].map(([k,v])=>[{t:k,b:1},v])}});
+ // 4-6
+ B.push(...step(4,'Macroestrutura'),...macroBlocks(sel).slice(2),...step(5,'Mesociclos'),...mesoBlocks(sel).slice(2),...step(6,'Microciclos'),...microBlocks(sel).slice(2));
+ // 7
+ B.push(...step(7,'Sessões de treino'));const sm=o.ses||'all';
+ if(sm==='none')B.push({p:'Sessões não incluídas neste relatório (ver «Sessões de treino completas»).'});else{const ws=sm==='wk'?W.filter(w=>w.mon===(o.mon??selW().mon)).slice(0,1):W;B.push(...(ws.length?ws:[W[0]]).flatMap(sesWeekBlocks))}
+ // 8
+ B.push(...step(8,'Controlo e avaliação'));const ev=W.map(w=>[w,weekTests(w).map(id=>tlib().find(t=>t.id===id)?.nome).filter(Boolean)]).filter(([,t])=>t.length);
+ B.push({h2:'Calendário de avaliação'},ev.length?{table:{head:['Semana','Data','Testes'],w:[1,1.4,8],body:ev.map(([w,t])=>[{t:String(w.i+1),al:'c'},dm(w.mon),t.join(', ')])}}:{p:'Sem testes planeados no âmbito.'});
+ const st=weekStats().filter(r=>r.pw&&W.includes(r.pw));B.push({h2:'Planeado e realizado'},st.length?{table:{head:['Semana','Sessões','Km planeados','Km realizados','% cumprido','Carga sRPE','Monotonia','ACWR'],body:st.map(r=>[{t:String(r.pw.i+1),al:'c'},{t:`${r.n}/${r.pw.ses}`,al:'c'},{t:fmtKm(r.pw.km),al:'c'},{t:fmtKm(r.km),al:'c'},{t:r.pw.km?Math.round(r.km/r.pw.km*100)+'%':'—',al:'c'},{t:String(Math.round(r.L)),al:'c'},{t:r.mono?f2(r.mono):'—',al:'c'},{t:r.acwr?f2(r.acwr):'—',al:'c'}])}}:{p:S.gp?'O plano do grupo não tem registos: os registos são feitos por nadador.':'Sem registos de treino no âmbito.'});
+ const al=[...PLAN.alerts,...travelCheck(),...alertsFor(weekStats())];B.push({h2:'Alertas'},al.length?{list:al.map(x=>String(x).replace(/<[^>]+>/g,''))}:{p:'Sem alertas.'});
+ const tr=taperRows();if(tr.length)B.push({h2:'Avaliação do taper'},{table:{head:['Competição','Forma do taper','Melhor marca pré-taper','Marca na competição','Ganho','Leitura'],body:tr}});
+ // 9
+ const D=[...document.querySelectorAll('#dtable tbody tr')].map(r=>[...r.cells].map(c=>c.textContent));
+ B.push(...step(9,'Decisões técnicas e documentos'),{p:'Opções em vigor no planeador (a aprovação final é da Direção Técnica Nacional). Os mapas da macroestrutura, mesociclos e microciclos e as sessões completas podem ser exportados em separado em Word e PDF.'});
+ if(D.length)B.push({table:{head:['Tema','Opção na ferramenta','Alternativas'],w:[2,4,4],fs:7.5,body:D}});
+ return B}
+function grpReportBlocks(f){const G0=(DB.fpn.grupos||[]);const sm=$('#rep-fses')?.value||'all',mon0=(selW()||{}).mon;const out=[{h1:'Relatório completo por grupo de treino'},{p:`Gerado em ${dm(TODAY)} · ${G0.length} grupo(s)`}],idx=[];
+ G0.forEach(g=>{const gp=gpOf(g.nome),ref=gp||REAL().find(m=>m.grupo===g.nome);if(!ref){idx.push(`${g.nome}: sem nadadores nem plano de grupo`);return}
+  idx.push(`${g.nome}: ${gp?'plano do grupo':'plano de referência de '+ref.a.nome+' (o grupo ainda não tem plano próprio)'} · ${REAL().filter(m=>m.grupo===g.nome).length} nadador(es)`);
+  const B=withAth(ref,()=>{PLAN=buildPlan();return fullBlocks('',{ses:sm,mon:mon0,title:`Grupo ${g.nome}`})});out.push({pb:1},...B)});
+ out.splice(2,0,{list:idx});return out}
+function doGrpReport(f){if(!(DB.fpn.grupos||[]).length){TOAST.textContent='Ainda não há grupos de treino.';return}TOAST.textContent='A preparar…';
+ let B;try{B=grpReportBlocks(f)}catch(e){TOAST.textContent='Não foi possível gerar o relatório.';return}
+ (f==='docx'?toDocx(B,{land:1,title:'Relatório completo por grupo'}):toPdf(B,{land:1,title:'Relatório completo por grupo',foot:'Todos os grupos'})).then(b=>saveFile(fname('Relatorio_Completo_Grupos')+'.'+f,b,TOAST)).catch(()=>{TOAST.textContent='Não foi possível carregar o gerador de ficheiros (sem ligação?).'})}
+
+function renderFlowAll(){const W=PLAN.weeks;renderGpBar();renderMacModel();renderGroups();renderMxEd();renderDist();renderTaperEval();
  if($('#pgMacro'))$('#pgMacro').innerHTML=pgHTML(W);if($('#pgCal'))$('#pgCal').innerHTML=pgHTML(W,{short:1});
  if($('#pgLegend'))$('#pgLegend').innerHTML=pgLegendHTML();if($('#microLegend'))$('#microLegend').innerHTML='<b>Tipos de microciclo:</b> '+pgLegendHTML();
  if($('#macroTab'))$('#macroTab').innerHTML=W.length?blocksHTML([{table:macroTable(macros())}]):'';
@@ -1656,7 +1753,7 @@ function selW(){const W=PLAN.weeks;if(S.sel==null||S.sel>=W.length)S.sel=curWeek
 const opt=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v.n??v)}</option>`).join('');
 const grupos=()=>[...new Set([...(DB.fpn.grupos||[]).map(g=>g.nome),...DB.atletas.map(x=>x.grupo||'Sem grupo')])].sort();
 
-function renderAthBar(){$('#athSel').innerHTML=DB.atletas.map(x=>`<option value="${esc(x.id)}"${x.id===S.id?' selected':''}>${esc(x.a.nome)} · ${esc(ESP[x.a.esp]?.n||'')} · ${esc(x.grupo||'Sem grupo')}${x.sample?' (exemplo)':x.shared?'':' (local)'}</option>`).join('');
+function renderAthBar(){const op=x=>`<option value="${esc(x.id)}"${x.id===S.id?' selected':''}>${x.gp?'▣ '+esc(x.a.nome)+' · '+gpMembers(x).length+' nadador(es)':esc(x.a.nome)+' · '+esc(ESP[x.a.esp]?.n||'')+' · '+esc(x.grupo||'Sem grupo')+(gpOf(x.grupo)?(x.gfol===false?' · individual':' · segue o grupo'):'')}${x.gp?'':x.sample?' (exemplo)':x.shared?'':' (local)'}</option>`;const gps=DB.atletas.filter(x=>x.gp);$('#athSel').innerHTML=gps.length?`<optgroup label="Planos de grupo">${gps.map(op).join('')}</optgroup><optgroup label="Nadadores">${REAL().map(op).join('')}</optgroup>`:REAL().map(op).join('');
  $('#grupos').innerHTML=grupos().map(g=>`<option value="${esc(g)}">`).join('');
  $('#shareAth').style.display=rdb&&!S.shared?'':'none'}
 function renderForm(){
@@ -1775,7 +1872,7 @@ function renderControlo(){const rows=weekStats(),last=rows[rows.length-1],al=ale
  tpg:'Step test com lactato; nado amarrado incremental; 15 m amarrado; 7×25 incremental; CMJ/SJ em plataforma; POMS; análise de prova'};
  $('#ttable').innerHTML=`<thead><tr><th>Semana</th><th>Data</th><th>Momento</th><th>Bateria sugerida (Navarro et al., T5.41–5.45; Pyne)</th></tr></thead><tbody>${PLAN.weeks.filter(w=>w.test.length).map(w=>`<tr><td>${w.i+1}</td><td>${dm(w.mon)}</td><td>${esc(w.test.join('; '))}</td><td>${esc(w.test.some(t=>t.startsWith('Pré'))?'Série de controlo curta + bem-estar (Hooper); prontidão para o taper':TS[S.a.etapa])}</td></tr>`).join('')}</tbody>`}
 
-function swc(n){const vals=DB.atletas.map(x=>(x.tests||[]).filter(t=>t.n===n).sort((a,b)=>a.d<b.d?1:-1)[0]).filter(Boolean).map(t=>+t.v);return vals.length>=3?{v:.2*sd(vals),k:vals.length}:null}
+function swc(n){const vals=REAL().map(x=>(x.tests||[]).filter(t=>t.n===n).sort((a,b)=>a.d<b.d?1:-1)[0]).filter(Boolean).map(t=>+t.v);return vals.length>=3?{v:.2*sd(vals),k:vals.length}:null}
 function raceAn(p){const sp=String(p.sp||'').split(/[,;]\s*|\s+/).map(ts).filter(x=>x>0),sr=String(p.sr||'').split(/[,;]\s*|\s+/).map(Number).filter(x=>x>0);if(sp.length<2)return null;
  const rows=sp.map((t,i)=>{const v=50/t,f=sr[i];return{t,v,f,sl:f?v*60/f:null,si:f?v*v*60/f:null}});const tot=sp.reduce((a,b)=>a+b,0);
  const mid=rows.slice(1),drop=mid.length>1?(mid[mid.length-1].t/mid[0].t-1)*100:null;const al=ts(S.a.alvo);const need=al>0?sp.map(t=>t*al/tot):null;return{rows,tot,drop,need}}
@@ -1803,7 +1900,7 @@ function athInd(x){return withAth(x,()=>{PLAN=buildPlan();const W=PLAN.weeks,cw=
  const mn=x.a.minimo?DB.fpn.minimos.find(m=>m.nome===x.a.minimo):null;
  return {x,cw,ad,last,al:alertsFor(rows).length,gap,nA,pbOk:mn?pb>0&&pb<=ts(mn.tempo):null,mn}})}
 function renderEquipa(){const gs=grupos(),gv=$('#g-sel').value;$('#g-sel').innerHTML=`<option value="">Todos</option>`+gs.map(g=>`<option${g===gv?' selected':''}>${esc(g)}</option>`).join('');
- const L=DB.atletas.filter(x=>!gv||(x.grupo||'Sem grupo')===gv).map(athInd);
+ const L=REAL().filter(x=>!gv||(x.grupo||'Sem grupo')===gv).map(athInd);
  const nAl=L.filter(i=>i.al>0).length,adv=L.filter(i=>i.ad!=null).map(i=>i.ad);
  $('#gkpis').innerHTML=[[L.length,'nadadores'],[nAl,'com alertas de carga'],[adv.length?Math.round(mean(adv)*100)+'%':'—','adesão média ao volume'],[L.filter(i=>i.gap!=null&&i.gap<=0).length+'/'+L.filter(i=>i.gap!=null).length,'já no tempo-objetivo']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
  $('#gtable').innerHTML=`<thead><tr><th>Nadador</th><th>Grupo</th><th>Prova</th><th>Fase atual</th><th class="n">Km sem.</th><th class="n">Adesão</th><th class="n">ACWR</th><th class="n">Fadiga</th><th class="n">Alertas</th><th class="n">Dist. objetivo</th><th class="n">Por compet. A</th><th>Mínimo</th></tr></thead><tbody>${L.map(i=>`<tr><td><button class="x" type="button" data-open="${esc(i.x.id)}" style="color:var(--pool2);font-weight:600">${esc(i.x.a.nome)}</button></td><td>${esc(i.x.grupo||'')}</td><td>${esc(ESP[i.x.a.esp]?.n)} ${esc(i.x.a.estilo.toLowerCase())}</td><td>${i.cw?esc(PH[i.cw.ph].n):'—'}</td><td class="n">${i.cw?fmtKm(i.cw.km):'—'}</td><td class="n">${i.ad!=null?Math.round(i.ad*100)+'%':'—'}</td><td class="n">${i.last?.acwr?f2(i.last.acwr):'—'}</td><td class="n">${i.last?.fm!=null?f2(i.last.fm,1):'—'}</td><td class="n">${i.al||''}</td><td class="n">${i.gap!=null?(i.gap>0?'+':'')+f2(i.gap,1)+'%':'—'}</td><td class="n">${i.gap!=null&&i.gap>0&&i.nA?'−'+f2(i.gap/i.nA,1)+'%':'—'}</td><td>${i.mn?(i.pbOk?'✓ ':'✗ ')+esc(i.mn.nome):''}</td></tr>`).join('')}</tbody>`;
@@ -1863,7 +1960,7 @@ let RENDERING=0;
 function all(){RENDERING++;try{all0()}finally{RENDERING--}}
 function all0(){DB.atletas.forEach(x=>{norm(x);if(x.sample&&!x.kmCal){x.kmCal=1;withAth(x,()=>{PLAN=buildPlan();if(PLAN.peakSug)x.a.km=PLAN.peakSug})}if(x.reg==null)withAth(x,()=>{PLAN=buildPlan();x.reg=sampleReg()});if(x.sample&&!x.well.length&&!x.wellDone){x.wellDone=1;let sd0=x.a.nome.length*13;const rnd=()=>{sd0=(sd0*9301+49297)%233280;return sd0/233280};for(let i=34;i>=1;i--){const t=TODAY-i*DAY,hi=i<=3&&x===DB.atletas[0];x.well.push({d:iso(t),sono:cl(Math.round(2+rnd()*2+(hi?2:0)),1,7),str:cl(Math.round(2+rnd()*2),1,7),fad:cl(Math.round(3+rnd()*1.5+(hi?2:0)),1,7),dom:cl(Math.round(2+rnd()*2+(hi?1:0)),1,7),fcr:Math.round(48+rnd()*4+(hi?7:0)),hrv:+(78+rnd()*12-(hi?22:0)).toFixed(1),peso:+(+(x.f.peso||70)+rnd()*.8-.4).toFixed(1)})}}});
  applyZoneColors();PLAN=buildPlan();save(false);renderHints();renderKpis();renderChart();renderLegend();renderRecs();renderGrid();renderWeek();renderRitmos();renderControlo();renderFicha();renderEquipa();renderFontes();renderPolExtras();renderZcfg();renderTlib();renderAthBar();renderTasks();renderFlowAll()}
-function edited(){dirtyAt=Date.now();save();all()}
+function edited(){gpEdited();dirtyAt=Date.now();save();all()}
 
 /* ================= EVENTOS ================= */
 const closeSide=()=>{$('#side').classList.remove('open');$('#scrim').classList.remove('on');$('#navTog').setAttribute('aria-expanded','false')};
@@ -1875,12 +1972,12 @@ function route(){const h=(location.hash||'#perfil').slice(1),v=VIEWS.includes(h)
  if(v==='plano')renderChart();if(v==='semana')renderWeek();if(v==='controlo')renderBan();if(v==='ritmos')renderLac();if(v==='ficha')renderProg()}
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 $('#scrim').addEventListener('click',closeSide);
-function switchAth(id){const x=DB.atletas.find(a=>a.id===id);if(!x)return;S=x;DB.cur=id;loadStep(S.steps.length?S.steps.length-1:-1);renderForm();save(false);all()}
+function switchAth(id){const x=DB.atletas.find(a=>a.id===id);if(!x)return;gpOnSwitch(x);S=x;DB.cur=id;loadStep(S.steps.length?S.steps.length-1:-1);renderForm();save(false);all()}
 document.addEventListener('change',ev=>{const t=ev.target;if(RENDERING)return;
  if(mxChange(t))return;
  if(t.dataset.gname!=null||t.dataset.gtr!=null||t.dataset.gin!=null||t.dataset.mac!=null||t.id==='macMode'){grpMacChange(t);return}
  if(t.dataset.mm){const[mi,f]=t.dataset.mm.split('|');S.e.macm=S.e.macm||{};const o=S.e.macm[mi]=S.e.macm[mi]||{};if(t.value==='')delete o[f];else o[f]=f==='taper'?+t.value:t.value;if(!Object.keys(o).length)delete S.e.macm[mi];if(!['carga','tforma','otp'].includes(f)&&S.e.meso)delete S.e.meso[mi];edited();return}
- if(t.id==='rep-mac'||t.id==='rep-wk'){REPW=t.id==='rep-wk'?+t.value:REPW;renderRepPrev();return}
+ if(t.id==='rep-mac'||t.id==='rep-wk'||t.id==='rep-ses'||t.id==='rep-fses'){REPW=t.id==='rep-wk'?+t.value:REPW;renderRepPrev();return}
  if(t.id&&t.id.startsWith('tk-'))return renderTasks();
  if(t.dataset.libf){const[i,f]=t.dataset.libf.split('|');const q=DB.fpn.lib?.[+i];if(!q)return;q[f]=f==='t'?t.value:(+t.value||q[f]);save(false);pushPol();all();return}
  if(t.id==='athSel')return switchAth(t.value);
@@ -1912,6 +2009,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(RENDERING)return;
 document.addEventListener('click',ev=>{const c=ev.target.closest('[data-wi]');if(c&&!ev.target.closest('button')){S.sel=+c.dataset.wi;save(false);location.hash='semana';return}});
 document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;
  if(mxClick(t))return;
+ if(gpClick(t))return;
  if(grpMacClick(t))return;
  if(t.dataset.rep){const[k,f]=t.dataset.rep.split('|');doReport(k,f);return}
  if(t.dataset.prev){REPV=t.dataset.prev;renderRepPrev();$('#repPrev').scrollIntoView({behavior:'smooth',block:'start'});return}
@@ -1966,9 +2064,9 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
  else if(t.id==='stSave'){const o={d:ST.d||iso(TODAY),dist:ST.dist,pts:ST.pts.filter(p=>p[0]&&p[1]!=='')};if(o.pts.length<3)return;if(ST.idx>=0)S.steps[ST.idx]=o;else{S.steps.push(o);ST.idx=S.steps.length-1}edited()}
  else if(t.id==='stDel'){if(ST.idx>=0){S.steps.splice(ST.idx,1);loadStep(-1);edited()}}
  else if(t.id==='newAth'){$('#n-etapa').innerHTML=opt(ETAPA,'tpc');$('#n-esp').innerHTML=opt(ESP,'200');$('#n-tpl').innerHTML=`<option value="">Política FPN + referências da etapa</option>`+DB.fpn.modelos.map((m,i)=>`<option value="${i}">${esc(m.nome)}</option>`).join('');$('#n-grupo').value=S.grupo||'';$('#n-nome').value='';try{$('#dlg').showModal()}catch(e){}}
- else if(t.id==='dupAth'){const o=JSON.parse(JSON.stringify(S));o.id=uid();o.a.nome+=' (cópia)';o.sample=false;o.shared=false;o.reg=[];DB.atletas.push(o);switchAth(o.id)}
- else if(t.id==='delAth'){if(DB.atletas.length<2){$('#sync').textContent='Tem de existir pelo menos um nadador';return}if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Confirmar apagar';setTimeout(()=>{t.dataset.arm='';t.textContent='Apagar'},4000);return}
-  const x=S;DB.atletas=DB.atletas.filter(a=>a.id!==x.id);if(rdb&&x.shared)rdb.doc('atletas/'+x.id).delete().catch(()=>{});t.dataset.arm='';t.textContent='Apagar';switchAth(DB.atletas[0].id)}
+ else if(t.id==='dupAth'){const o=JSON.parse(JSON.stringify(S));o.id=uid();if(o.gp){delete o.gp;o.a.nome='Nadador do grupo '+o.grupo;o.gfol=true}delete o._own;o.a.nome+=' (cópia)';o.sample=false;o.shared=false;o.reg=[];DB.atletas.push(o);switchAth(o.id)}
+ else if(t.id==='delAth'){if(!S.gp&&REAL().length<2){$('#sync').textContent='Tem de existir pelo menos um nadador';return}if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Confirmar apagar';setTimeout(()=>{t.dataset.arm='';t.textContent='Apagar'},4000);return}
+  const x=S;DB.atletas=DB.atletas.filter(a=>a.id!==x.id);if(rdb&&x.shared)rdb.doc('atletas/'+x.id).delete().catch(()=>{});t.dataset.arm='';t.textContent='Apagar';switchAth((REAL()[0]||DB.atletas[0]).id)}
  else if(t.id==='shareAth'){S.shared=true;S.sample=false;pushAth(S);save(false);renderAthBar()}
  else if(t.id==='saveTpl'){DB.fpn.modelos.push({nome:`${ETAPA[S.a.etapa].n} · ${ESP[S.a.esp].n} ${S.a.estilo.toLowerCase()} (${S.a.nome})`,a:{etapa:S.a.etapa,esp:S.a.esp,estilo:S.a.estilo,km:S.a.km,ses:S.a.ses,seco:S.a.seco,ref:S.a.ref},e:{inicio:S.e.inicio,modelo:S.e.modelo,carga:S.e.carga,taper:S.e.taper,trans:S.e.trans,comps:JSON.parse(JSON.stringify(S.e.comps))}});save(false);pushPol();renderFontes();t.textContent='Modelo guardado';setTimeout(()=>t.textContent='Guardar como modelo-tipo',2500)}
  else if(t.id==='minImp'){const L=$('#minIn').value.split('\n').map(l=>l.split(';').map(x=>x.trim())).filter(p=>p.length>=4&&p[0]&&ts(p[3])>0);L.forEach(([nome,prova,sexo,tempo])=>{const i=DB.fpn.minimos.findIndex(m=>m.nome===nome&&m.prova===prova&&m.sexo===sexo);const o={nome,prova,sexo:sexo.toUpperCase().startsWith('F')?'F':sexo?'M':'',tempo};if(i>=0)DB.fpn.minimos[i]=o;else DB.fpn.minimos.push(o)});$('#minMsg').textContent=`${L.length} mínimo(s) importado(s).`;save(false);pushPol();renderForm();all()}
