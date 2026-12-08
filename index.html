@@ -208,6 +208,16 @@ body[data-v=atleta] #flow,body[data-v=atleta] #gpBar,body[data-v=atleta] #resumo
 .atses{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}.atses h3{margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.atses h3 span{font-size:14px;color:var(--mut);font-weight:600}
 .atses ol{padding-left:0;list-style:none;margin:0 0 8px}.atses ol li{font-size:17px;line-height:1.45;padding:6px 10px;margin:4px 0;border-left:5px solid var(--line);background:color-mix(in srgb,var(--line) 25%,transparent);border-radius:6px}
 .atses ul li{font-size:15px}.atcomp{border-color:var(--rope)}.atz td{font-size:15px;padding:4px 6px}
+
+.grpsel{max-width:220px;border-left:6px solid var(--gc,#94a3b8)!important;font-weight:600}
+.ajbar{border-left-color:#185FA5;display:block}.ajbar>b{display:block;margin-bottom:4px}.ajbar>.hint{display:block;margin-top:4px}.ajf{display:flex;flex-wrap:wrap;gap:6px 14px}.ajf label{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--ink)}.ajf select,.ajf input{max-width:90px;min-height:32px}
+.apbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:6px;padding:6px 12px;border-radius:10px;background:var(--panel);color:var(--ink);border:1px solid var(--line);font-size:14px}.estc{color:#fff;font-weight:700;border-radius:999px;padding:2px 10px;font-size:12px}.warnc{color:#b45309}
+.gpool{display:grid;grid-template-columns:1.4fr .7fr 1fr 1fr;gap:6px}.gpool label{font-size:12px;margin:0}.gpool input{min-height:30px;font-size:13px}
+.pfg{display:inline-flex;align-items:center;gap:4px;margin:0 10px 0 0;font-size:13px}.pfg input{width:18px;min-height:18px}.pfhits{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.guidebtn{width:100%;margin:0 0 8px;background:#BA7517;color:#fff;border:0;border-radius:10px;padding:8px;font-weight:700;cursor:pointer}
+#side a.gpulse{outline:3px solid #BA7517;outline-offset:-3px;border-radius:8px}
+#guide{position:fixed;right:20px;bottom:20px;z-index:60;max-width:380px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-top:6px solid #BA7517;border-radius:14px;padding:14px 16px;box-shadow:0 12px 32px rgba(4,44,83,.28)}#guide h3{margin:2px 0 6px;color:#042C53}#guide p{margin:0 0 10px;font-size:14.5px}.gstep{font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+body.ro .view:not(#v-hoje):not(#v-relatorios):not(#v-atleta) .btns button:not([data-rep]):not([data-prev]){opacity:.55}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -216,6 +226,7 @@ body[data-v=atleta] #flow,body[data-v=atleta] #gpBar,body[data-v=atleta] #resumo
 <aside class="side" id="side" aria-label="Menu principal">
   <div class="brand"><small>FPN · Direção Técnica Nacional</small>Planeador de Treino</div>
   <nav id="nav">
+    <button class="guidebtn" id="guideOpen" type="button">? Guia de utilização</button>
     <a href="#hoje" class="hjnav"><span class="ic" aria-hidden="true">◉</span><span class="lt">Hoje</span></a>
     <h4>Fluxo de planeamento</h4>
     <a href="#perfil" class="stp" data-step="perfil"><span class="sn">1</span><span class="lt">Perfil do nadador</span></a>
@@ -248,7 +259,8 @@ body[data-v=atleta] #flow,body[data-v=atleta] #gpBar,body[data-v=atleta] #resumo
   <div style="display:flex;gap:10px;align-items:center"><button class="navtog sm" id="navTog" type="button" aria-controls="side" aria-expanded="false">☰ Menu</button><h1 id="vtitle">Planeador de Treino — Natação Pura</h1></div>
   <p id="resumo">Da macroestrutura à unidade de treino, com cargas, ritmos, controlo e avaliação.</p>
   <div class="athbar">
-    <select id="athSel" aria-label="Nadador ativo"></select>
+    <select id="grpSel" aria-label="Grupo de treino" class="grpsel"></select>
+    <select id="athSel" aria-label="Plano do grupo ou nadador"></select>
     <button class="sm" id="newAth" type="button">Novo nadador</button>
     <button class="sm" id="dupAth" type="button">Duplicar</button>
     <button class="sm" id="delAth" type="button">Apagar</button>
@@ -257,12 +269,13 @@ body[data-v=atleta] #flow,body[data-v=atleta] #gpBar,body[data-v=atleta] #resumo
     <span class="sync" id="sync">Só neste browser</span>
   </div>
   <div id="gpBar"></div>
+  <div id="apBar"></div>
   <ol class="flow" id="flow" aria-label="Fluxo de planeamento"></ol>
 </header>
 
 <main>
 <section id="v-hoje" class="view band">
-  <div class="row4" style="max-width:640px"><div><label for="hj-d">Dia</label><input id="hj-d" type="date"></div><div><label for="hj-p">Período</label><select id="hj-p"><option value="T">Tarde</option><option value="M">Manhã</option></select></div></div>
+  <div class="row4" style="max-width:860px"><div><label for="nPistas">Pistas da piscina</label><input id="nPistas" type="number" min="4" max="10" placeholder="8"></div><div><label for="hj-d">Dia</label><input id="hj-d" type="date"></div><div><label for="hj-p">Período</label><select id="hj-p"><option value="T">Tarde</option><option value="M">Manhã</option></select></div></div>
   <div id="hjBody"></div>
 </section>
 <section id="v-atleta" class="view band">
@@ -374,6 +387,7 @@ body[data-v=atleta] #flow,body[data-v=atleta] #gpBar,body[data-v=atleta] #resumo
     <article class="repcard"><div class="repico" aria-hidden="true">❏</div><h3>Dossier completo</h3><p>Macroestrutura, mesociclos e microciclos num único documento, para arquivo ou entrega à Direção Técnica.</p><div class="btns"><button class="sm" type="button" data-rep="all|docx">Word</button><button class="sec sm" type="button" data-rep="all|pdf">PDF</button><button class="x" type="button" data-prev="all">Pré-visualizar</button></div></article>
     <article class="repcard"><div class="repico" aria-hidden="true">☰</div><h3>Sessões de treino completas</h3><p>Todas as sessões de cada microciclo, dia a dia: aquecimento, séries com ritmos, FC e lactato, retorno à calma, magnitude e seco. Escolha o microciclo, o mesociclo ou todo o âmbito.</p><div class="btns"><button class="sm" type="button" data-rep="ses|docx">Word</button><button class="sec sm" type="button" data-rep="ses|pdf">PDF</button><button class="x" type="button" data-prev="ses">Pré-visualizar</button></div></article>
     <article class="repcard"><div class="repico" aria-hidden="true">✦</div><h3>Relatório completo (9 passos)</h3><p>Perfil, testes e ritmos, calendário e modelo, macroestrutura, mesociclos, microciclos, sessões, controlo e avaliação e decisões técnicas, do plano ativo (nadador ou grupo).</p><div class="btns"><button class="sm" type="button" data-rep="full|docx">Word</button><button class="sec sm" type="button" data-rep="full|pdf">PDF</button><button class="x" type="button" data-prev="full">Pré-visualizar</button></div></article>
+    <article class="repcard"><div class="repico" aria-hidden="true">▦</div><h3>Mapa semanal da piscina (A3)</h3><p>A semana escolhida de todos os grupos, dia a dia, para afixar: sessões com volume e séries principais, seco, testes e competições, com a cor do grupo e da magnitude.</p><div class="btns"><button class="sm" type="button" id="posterA3">PDF A3</button></div></article>
     <article class="repcard"><div class="repico" aria-hidden="true">⧉</div><h3>Relatório completo de todos os grupos</h3><p>Os 9 passos para cada grupo de treino num só documento, um capítulo por grupo. Usa o plano do grupo ou, se ainda não existir, o plano de um nadador do grupo como referência.</p><div class="btns"><button class="sm" type="button" data-rep="grp|docx">Word</button><button class="sec sm" type="button" data-rep="grp|pdf">PDF</button><button class="x" type="button" data-prev="grp">Pré-visualizar</button></div></article>
   </div>
   <h3 style="margin-top:22px">Pré-visualização <span class="tag" id="prevTag"></span></h3>
@@ -455,6 +469,7 @@ body[data-v=atleta] #flow,body[data-v=atleta] #gpBar,body[data-v=atleta] #resumo
 <section id="v-controlo" class="view band">
   <div class="kpis" id="ckpis"></div>
   <div id="cAlerts"></div>
+  <div class="card" style="margin:12px 0 16px"><h3>Plano aprovado, plano atual e realizado</h3><div id="aprCmp"></div></div>
   <div id="crecs"></div>
   <div class="grid">
     <div class="card">
@@ -552,6 +567,8 @@ body[data-v=atleta] #flow,body[data-v=atleta] #gpBar,body[data-v=atleta] #resumo
   <h2 style="margin-top:22px">Histórico de épocas</h2>
   <div class="btns" style="margin:0 0 8px"><button class="sm" id="archSeason" type="button">Arquivar época atual</button></div>
   <div class="scroll" id="histTable"></div>
+  <h2 style="margin-top:22px">Comparação entre épocas</h2>
+  <div class="card" id="seasonCmp"></div>
   <div class="grid" style="margin-top:16px">
     <div class="card"><h3>Últimos testes</h3><div class="scroll" id="fTests"></div></div>
     <div class="card"><h3>Avaliações semanais</h3><div class="scroll" id="fAval"></div></div>
@@ -582,6 +599,8 @@ body[data-v=atleta] #flow,body[data-v=atleta] #gpBar,body[data-v=atleta] #resumo
 
 <!-- POLÍTICA E FONTES -->
 <section id="v-fontes" class="view band">
+  <h2>Perfis e permissões</h2>
+  <div class="card" id="perfisBox" style="margin-bottom:18px"></div>
   <h2>Política técnica FPN</h2>
   <div class="card">
     <p class="hint">Fixa as opções da Direção Técnica para todos os nadadores. Com a base partilhada, só Editores e o proprietário podem alterar a política.</p>
@@ -1268,7 +1287,7 @@ function plurianual(){const a=S.a,ag=age(),y0=new Date(pd(S.e.inicio)||TODAY).ge
 function archiveSeason(){const W=PLAN.weeks,st=weekStats(),tw=W.filter(w=>w.ph!=='TRANS');const zt={};ZN.forEach(z=>zt[z]=W.reduce((a,w)=>a+(w.z[z]||0),0)/1000);
  const ep=`${new Date(pd(S.e.inicio)).getUTCFullYear()}/${String(new Date(pd(S.e.inicio)).getUTCFullYear()+1).slice(2)}`;
  const best=(S.provas||[]).filter(p=>String(p.prova)===String(ESP[S.a.esp].d)&&p.pl!=='25'&&(p.est||S.a.estilo)===S.a.estilo).map(p=>ts(p.t)).filter(x=>x>0);
- S.hist=(S.hist||[]).filter(h=>h.ep!==ep);S.hist.push({ep,etapa:S.a.etapa,esp:S.a.esp,estilo:S.a.estilo,modelo:eff('modelo'),kmPlan:W.reduce((a,w)=>a+w.km,0),kmReal:st.reduce((a,r)=>a+r.km,0),meanPlan:PLAN.mean,sessReal:st.reduce((a,r)=>a+r.n,0),srpe:st.reduce((a,r)=>a+r.L,0),zt,best:best.length?Math.min(...best):null,alvo:ts(S.a.alvo)||null});S.hist.sort((a,b)=>a.ep<b.ep?-1:1)}
+ S.hist=(S.hist||[]).filter(h=>h.ep!==ep);S.hist.push({ep,etapa:S.a.etapa,esp:S.a.esp,estilo:S.a.estilo,modelo:eff('modelo'),kmPlan:W.reduce((a,w)=>a+w.km,0),kmReal:st.reduce((a,r)=>a+r.km,0),meanPlan:PLAN.mean,sessReal:st.reduce((a,r)=>a+r.n,0),srpe:st.reduce((a,r)=>a+r.L,0),zt,best:best.length?Math.min(...best):null,alvo:ts(S.a.alvo)||null,wks:W.map(w=>({km:w.km,ph:w.ph,r:(st.find(r=>r.m===w.mon)||{}).km||0}))});S.hist.sort((a,b)=>a.ep<b.ep?-1:1)}
 function renderLongo(){const P=plurianual();
  $('#pluri').innerHTML=`<table class="stack"><thead><tr><th>Época</th><th class="n">Idade</th><th>Etapa sugerida</th><th class="n">Ref. média</th><th class="n">Média proposta</th><th class="n">Sessões água + seco</th></tr></thead><tbody>${P.map(r=>`<tr><td>${r.ep}</td><td class="n">${r.idade??'—'}</td><td>${esc(ETAPA[r.et].n)}</td><td class="n">${r.ref} km</td><td class="n">${fmtKm(r.mk)} km</td><td class="n">${r.ses} + ${r.seco}</td></tr>`).join('')}</tbody></table><p class="hint">Progressão de volume ≤ +10%/ano (+5% mínimo enquanto abaixo da referência); entrada de fundistas em «Treinar para competir» até 1,5–2× (Navarro et al.). Idades por etapa: modelo de Balyi adaptado (indicativo; ajustar à maturação). ${age()==null?'Indique a data de nascimento para sugerir etapas por idade.':''}</p>`;
  const H=S.hist||[];$('#histTable').innerHTML=H.length?`<table class="stack"><thead><tr><th>Época</th><th>Etapa</th><th>Prova</th><th>Modelo</th><th class="n">Km plano</th><th class="n">Km real</th><th class="n">Média/sem</th><th class="n">% ≥ limiar</th><th class="n">sRPE total</th><th class="n">Melhor marca</th><th class="n">vs objetivo</th><th></th></tr></thead><tbody>${H.map((h,i)=>{const tot=ZN.reduce((a,z)=>a+(h.zt[z]||0),0)||1,hi=['AEM','AEI','PAE','CLA','PLA','CALA','PALA','RP'].reduce((a,z)=>a+(h.zt[z]||0),0);return `<tr><td>${esc(h.ep)}</td><td>${esc(ETAPA[h.etapa]?.n)}</td><td>${esc(ESP[h.esp]?.n)} ${esc((h.estilo||'').toLowerCase())}</td><td>${esc((MODELO[h.modelo]||'').split(' (')[0].split(':')[0])}</td><td class="n">${Math.round(h.kmPlan)}</td><td class="n">${Math.round(h.kmReal)}</td><td class="n">${fmtKm(h.meanPlan||0)}</td><td class="n">${Math.round(hi/tot*100)}%</td><td class="n">${Math.round(h.srpe)}</td><td class="n">${h.best?ft(h.best):'—'}</td><td class="n">${h.best&&h.alvo?(h.best<=h.alvo?'✓ ':'')+f2((h.best/h.alvo-1)*100,1)+'%':'—'}</td><td><button class="x" type="button" data-hdel="${i}" aria-label="Apagar época">✕</button></td></tr>`}).join('')}</tbody></table>`:'<p class="hint">Ainda sem épocas arquivadas. No fim de cada época use «Arquivar época atual» para guardar o resumo e comparar ao longo dos anos.</p>'}
@@ -1542,7 +1561,7 @@ function renderGroups(){const el=$('#grpBoard');if(!el)return;const gs=$('#g-esp
   return `<section class="gcol" style="--gc:${c}"><header><input data-gname="${i}" value="${esc(g.nome)}" aria-label="Nome do grupo"><button class="x" type="button" data-gdel="${i}" aria-label="Apagar grupo ${esc(g.nome)}">✕</button></header>
   <div class="gmeta"><span class="tag" style="background:${c};color:#fff">${esc((GESP[g.esp]||GESP.mix)[0])}</span><span class="hint">${esc((GESP[g.esp]||GESP.mix)[1])} · ${mem.length} nadador(es)</span></div>
   <label style="margin-top:6px">Treinador<input data-gtr="${i}" value="${esc(g.trein||'')}" placeholder="—"></label>
-  <div class="gpline"><label class="gcor">Cor<input type="color" data-gcor="${i}" value="${gcol(g.nome)}" aria-label="Cor do grupo ${esc(g.nome)}"></label></div>${gpx&&G0.length>1?`<div class="gpline"><select data-gpcopy="${i}" aria-label="Copiar o plano para outro grupo"><option value="">Copiar este plano para…</option>${G0.filter(q=>q!==g).map(q=>`<option>${esc(q.nome)}</option>`).join('')}</select><button class="sec sm" type="button" data-gpcopyb="${i}">Copiar</button></div>`:''}<div class="gpline">${gpx?`<button class="sm" type="button" data-gplan="${i}">Abrir o plano do grupo</button><span class="hint">${gpFollowers(gpx).length} de ${mem.length} seguem o plano</span>`:`<button class="sec sm" type="button" data-gplan="${i}">Criar plano do grupo</button><span class="hint">plano próprio para este grupo</span>`}</div>
+  <div class="gpline gpool"><label>Piscina<input data-gpi="${i}|piscina" value="${esc(g.piscina||'')}" placeholder="ex.: Jamor 50 m"></label><label>Pistas<input data-gpi="${i}|pistas" value="${esc(g.pistas||'')}" placeholder="1-3"></label><label>Manhã<input data-gpi="${i}|hM" value="${esc(g.hM||'')}" placeholder="07:00-08:30"></label><label>Tarde<input data-gpi="${i}|hT" value="${esc(g.hT||'')}" placeholder="18:30-20:30"></label></div><div class="gpline"><label class="gcor">Cor<input type="color" data-gcor="${i}" value="${gcol(g.nome)}" aria-label="Cor do grupo ${esc(g.nome)}"></label></div>${gpx&&G0.length>1?`<div class="gpline"><select data-gpcopy="${i}" aria-label="Copiar o plano para outro grupo"><option value="">Copiar este plano para…</option>${G0.filter(q=>q!==g).map(q=>`<option>${esc(q.nome)}</option>`).join('')}</select><button class="sec sm" type="button" data-gpcopyb="${i}">Copiar</button></div>`:''}<div class="gpline">${gpx?`<button class="sm" type="button" data-gplan="${i}">Abrir o plano do grupo</button><span class="hint">${gpFollowers(gpx).length} de ${mem.length} seguem o plano</span>`:`<button class="sec sm" type="button" data-gplan="${i}">Criar plano do grupo</button><span class="hint">plano próprio para este grupo</span>`}</div>
   <ul class="glist">${mem.map(chip).join('')||'<li class="hint">Sem nadadores.</li>'}</ul>
   <select data-gin="${i}" aria-label="Incluir nadador em ${esc(g.nome)}"><option value="">+ incluir nadador…</option>${out.map(x=>`<option value="${esc(x.id)}">${esc(x.a.nome)} · ${esc(ESP[x.a.esp]?.n||'')}${x.grupo?' (de '+esc(x.grupo)+')':''}</option>`).join('')}</select></section>`}).join('')
  +(orphan.length?`<section class="gcol" style="--gc:#94a3b8"><header><b>Sem grupo definido</b></header><div class="gmeta"><span class="hint">${orphan.length} nadador(es); grupo atual indicado na ficha</span></div><ul class="glist">${orphan.map(chip).join('')}</ul></section>`:'')
@@ -1807,16 +1826,16 @@ function renderHoje(){const el=$('#hjBody');if(!el||CURV!=='hoje')return;const d
  <div class="grid two" style="margin-top:16px"><div class="card"><h3>Falta registar (ontem e hoje de manhã)</h3>${miss.length?`<ul class="hjmiss">${miss.slice(0,30).map(m=>`<li><span class="dot" style="background:${gcol(m.x.grupo)}"></span>${esc(m.x.a.nome)} — ${dm(m.dd)} ${m.pp==='M'?'manhã':'tarde'}</li>`).join('')}</ul>${miss.length>30?`<p class="hint">e mais ${miss.length-30}.</p>`:''}`:'<p class="okm">Todos os treinos registados.</p>'}</div>
  <div class="card"><h3>Próximas competições</h3>${nextA.length?`<table class="stack"><tbody>${[...new Map(nextA.map(c=>[c.n+c.d,c])).values()].slice(0,8).map(c=>`<tr><td><span class="tag" style="background:${c.t==='A'?'var(--rope)':'#f59e0b'};color:#fff">${c.t}</span> ${esc(c.n)}</td><td class="n">${dm(c.t0)}</td><td class="n">${Math.ceil((c.t0-TODAY)/DAY)} dias</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Sem competições A ou B marcadas.</p>'}</div></div>
  <div class="card" style="margin-top:16px"><h3>Comparação entre grupos</h3><p class="hint">Volume semanal planeado e fases de cada grupo (plano do grupo ou nadador de referência). Clique numa fase para abrir o plano.</p><div id="cmpG">${cmpGroups(rows)}</div></div>`;
- HJROWS=rows}
+ el.insertAdjacentHTML('beforeend',poolCard(d));HJROWS=rows}
 let HJROWS=[];
 function cmpGroups(rows){const S0=rows.map(o=>withAth(o.ref,()=>{PLAN=buildPlan();return {o,W:PLAN.weeks.map(w=>({mon:w.mon,km:w.km,ph:w.ph}))}})).filter(x=>x.W.length);if(!S0.length)return '<p class="hint">Sem planos.</p>';
  const t0=Math.min(...S0.map(x=>x.W[0].mon)),t1=Math.max(...S0.map(x=>x.W[x.W.length-1].mon))+7*DAY,mx=Math.max(...S0.flatMap(x=>x.W.map(w=>w.km)),1);
- const Wd=1000,l=46,r=12,top=10,h=190,X=t=>l+(t-t0)/(t1-t0)*(Wd-l-r),Y=k=>top+h-(k/mx)*h,band=22;
+ const Wd=1000,l=86,r=12,top=10,h=190,X=t=>l+(t-t0)/(t1-t0)*(Wd-l-r),Y=k=>top+h-(k/mx)*h,band=22;
  let g=`<svg viewBox="0 0 ${Wd} ${top+h+30+S0.length*(band+6)}" role="img" aria-label="Volume semanal e fases por grupo" style="width:100%;height:auto;font:11px system-ui">`;
  for(let k=0;k<=mx;k+=10)g+=`<line x1="${l}" x2="${Wd-r}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(k)+4}" text-anchor="end" fill="var(--mut)">${k}</text>`;
  const tx=TODAY>=t0&&TODAY<=t1?`<line x1="${X(TODAY)}" x2="${X(TODAY)}" y1="${top}" y2="${top+h}" stroke="var(--rope)" stroke-dasharray="4 3"/>`:'';g+=tx;
  S0.forEach(({o,W})=>{const c=o.all?'#BA7517':gcol(o.g.nome);g+=`<polyline fill="none" stroke="${c}" stroke-width="2.4" points="${W.map(w=>`${X(w.mon+3.5*DAY).toFixed(1)},${Y(w.km).toFixed(1)}`).join(' ')}"><title>${esc(o.g.nome)}</title></polyline>`});
- S0.forEach(({o,W},j)=>{const y=top+h+24+j*(band+6),c=o.all?'#BA7517':gcol(o.g.nome);g+=`<text x="${l-6}" y="${y+band/2+4}" text-anchor="end" fill="${c}" font-weight="700">${esc(o.g.nome.slice(0,6))}</text>`;
+ S0.forEach(({o,W},j)=>{const y=top+h+24+j*(band+6),c=o.all?'#BA7517':gcol(o.g.nome);g+=`<text x="${l-6}" y="${y+band/2+4}" text-anchor="end" fill="${c}" font-weight="700">${esc(o.g.nome.slice(0,12))}</text>`;
   runsOf(W,w=>w.ph).forEach(rn=>{const a=X(rn.ws[0].mon),b=X(rn.ws[rn.ws.length-1].mon+7*DAY);g+=`<rect data-gpgo="${esc(o.ref.id)}" style="cursor:pointer" x="${a.toFixed(1)}" y="${y}" width="${Math.max(1,b-a-1).toFixed(1)}" height="${band}" fill="${PH[rn.ws[0].ph].c}"><title>${esc(o.g.nome)}: ${esc(PH[rn.ws[0].ph].n)} · ${dm(rn.ws[0].mon)} · ${rn.ws.length} sem.</title></rect>${b-a>34?`<text x="${(a+3).toFixed(1)}" y="${y+band/2+4}" fill="#${txtOn(PH[rn.ws[0].ph].c)}" pointer-events="none">${esc(rn.ws[0].ph)}</text>`:''}`})});
  const ms=[];for(let t=t0;t<t1;t+=DAY){const dt=new Date(t);if(dt.getUTCDate()===1)ms.push(t)}ms.forEach(t=>{g+=`<text x="${X(t)}" y="${top+h+14}" fill="var(--mut)">${MESES[new Date(t).getUTCMonth()]}</text>`});
  return g+`</svg><div class="legend">${S0.map(({o})=>`<span><i style="background:${o.all?'#BA7517':gcol(o.g.nome)}"></i>${esc(o.g.nome)}</span>`).join('')}</div>`}
@@ -1825,7 +1844,7 @@ function qregHTML(o,d,p){const R=o.mem.map(x=>{const r=sesAt(x,d,p),ex=r.s?(x.re
  return `<div class="card hjq" style="border-left:5px solid ${o.all?'#BA7517':gcol(o.g.nome)}"><h3>Registo rápido — ${esc(o.g.nome)} · ${dm(d)} ${p==='M'?'manhã':'tarde'}</h3><p class="hint">Marque quem esteve, a perceção de esforço (RPE 0–10) e, se diferente do planeado, os minutos e os km. A fadiga (1–7) é opcional.</p>
  <div class="scroll"><table class="qreg"><thead><tr><th>Presente</th><th>Nadador</th><th class="n">Minutos</th><th class="n">RPE</th><th class="n">Km</th><th class="n">Fadiga</th></tr></thead><tbody>${R.map(({x,r,ex})=>r.s?`<tr data-qid="${esc(x.id)}" data-qslot="${esc(r.s.key)}"><td><input type="checkbox" class="qp" ${ex?(ex.pres===0?'':'checked'):'checked'} aria-label="Presente ${esc(x.a.nome)}"></td><td>${esc(x.a.nome)}${ex?' <span class="tag">registado</span>':''}</td><td><input class="qm" type="number" min="0" max="400" value="${ex?ex.min:Math.round(r.s.tot/1000*28)}" aria-label="Minutos"></td><td><input class="qr" type="number" min="0" max="10" step="0.5" value="${ex&&ex.rpe!=null?ex.rpe:''}" aria-label="RPE"></td><td><input class="qk" type="number" min="0" step="0.1" value="${ex&&ex.km!==''&&ex.km!=null?ex.km:(r.s.tot/1000).toFixed(1)}" aria-label="Km"></td><td><input class="qf" type="number" min="1" max="7" value="${ex&&ex.fad?ex.fad:''}" aria-label="Fadiga"></td></tr>`:`<tr><td>—</td><td>${esc(x.a.nome)}</td><td colspan="4" class="hint">sem sessão neste período</td></tr>`).join('')}</tbody></table></div>
  <div class="btns"><button class="sm" type="button" id="qSave">Guardar registos</button><button class="sec sm" type="button" id="qClose">Fechar</button><span class="hint" id="qMsg" style="align-self:center"></span></div></div>`}
-function qregSave(){const d=$('#hj-d').value;let n=0,m=0;document.querySelectorAll('.qreg tr[data-qid]').forEach(tr=>{const x=DB.atletas.find(a=>a.id===tr.dataset.qid);if(!x)return;norm(x);const slot=tr.dataset.qslot,pres=tr.querySelector('.qp').checked;
+function qregSave(){const d=$('#hj-d').value;let n=0,m=0;document.querySelectorAll('.qreg tr[data-qid]').forEach(tr=>{const x=DB.atletas.find(a=>a.id===tr.dataset.qid);if(!x||!canEditX(x))return;norm(x);const slot=tr.dataset.qslot,pres=tr.querySelector('.qp').checked;
   x.reg=(x.reg||[]).filter(q=>!q.ex&&!(q.d===d&&q.slot===slot));if(pres){const rv=tr.querySelector('.qr').value;x.reg.push({d,slot,min:+tr.querySelector('.qm').value||0,rpe:rv===''?null:+rv,km:tr.querySelector('.qk').value===''?'':+tr.querySelector('.qk').value,fad:tr.querySelector('.qf').value===''?'':+tr.querySelector('.qf').value,pres:1});n++;if(rv==='')m++}if(x.shared)pushAth(x)});
  save(false);HJREG=null;all();TOAST.textContent=`${n} registo(s) guardado(s)${m?`; ${m} sem RPE (completar para entrar na carga)`:''}.`}
 /* ---- folha de piscina ---- */
@@ -1910,7 +1929,131 @@ document.addEventListener('dragstart',ev=>{const t=ev.target.closest&&ev.target.
 document.addEventListener('dragover',ev=>{const a=ev.target.closest&&ev.target.closest('[data-drop]');if(a){ev.preventDefault();a.classList.add('dropon')}});
 document.addEventListener('dragleave',ev=>{const a=ev.target.closest&&ev.target.closest('[data-drop]');if(a&&!a.contains(ev.relatedTarget))a.classList.remove('dropon')});
 document.addEventListener('drop',ev=>{const a=ev.target.closest&&ev.target.closest('[data-drop]');if(!a)return;ev.preventDefault();a.classList.remove('dropon');const v=ev.dataTransfer.getData('text/plain');if(v)sesDrop(a.dataset.drop,v)});
-function renderFlowAll(){const W=PLAN.weeks;renderGpBar();{const b=document.querySelector('#gpBar .gpbar');if(b&&S.grupo)b.style.borderLeftColor=gcol(S.grupo);const dt=$('#athDot');if(dt){dt.style.background=gcol(S.grupo);dt.title='Grupo: '+(S.grupo||'—')}}renderMesoDrag();renderHoje();renderAtleta();renderBackups();renderDock();undoBase();renderMacModel();renderGroups();renderMxEd();renderDist();renderTaperEval();
+/* ================= PERFIS, APROVAÇÃO, AJUSTE INDIVIDUAL, PISCINA, ÉPOCAS, MAPA A3, GUIA ================= */
+let ME=null,MEED=null,UAPI=null;const NAMES={};
+(async()=>{try{if(typeof claude==='undefined'||!claude.use)return;UAPI=await claude.use('user');if(!UAPI)return;try{ME=await UAPI.id()}catch(e){}try{MEED=await UAPI.canEdit()}catch(e){}all()}catch(e){}})();
+async function resolveNames(ids){ids=[...new Set(ids.filter(i=>i&&!(i in NAMES)))];if(!ids.length||!UAPI||!UAPI.profiles)return false;try{const ps=await UAPI.profiles(ids);ids.forEach(i=>NAMES[i]=(ps[i]&&ps[i].name)||'');return true}catch(e){return false}}
+const who=id=>id?(id===ME?'eu':(NAMES[id]||'utilizador')):'—';
+const PAPEIS={dtn:'Direção Técnica — vê e edita tudo, aprova',coord:'Coordenador — vê tudo, edita e aprova os seus grupos',trein:'Treinador — edita os seus grupos',leit:'Só leitura'};
+function myRole(){if(window.__fpnRole)return window.__fpnRole;const P=DB.fpn.perfis||{};if(!rdb||!Object.keys(P).length)return {p:'dtn',g:[],livre:1};if(ME&&P[ME])return P[ME];if(MEED)return {p:'dtn',g:[]};return {p:'leit',g:[]}}
+function canEditX(x){if(!x)return false;const r=myRole();if(r.p==='dtn')return true;if(r.p==='leit')return false;return (r.g||[]).includes(x.grupo)}
+function canApproveX(x){const r=myRole();return r.p==='dtn'||(r.p==='coord'&&(r.g||[]).includes(x.grupo))}
+function permGuard(){if(canEditX(S))return false;const st=UNDO[S.id];if(st&&st.length)Object.assign(S,JSON.parse(st[st.length-1]));renderForm();all();TOAST.textContent=`Sem permissão para alterar o plano de ${S.a.nome}: o seu perfil é «${PAPEIS[myRole().p].split(' —')[0]}».`;return true}
+function applyRO(){const ro=!canEditX(S);document.body.classList.toggle('ro',ro);document.querySelectorAll('.view:not(#v-hoje):not(#v-relatorios):not(#v-atleta):not(#v-fontes):not(#v-dados) :is(input,select,textarea)').forEach(e=>{if(ro){if(!e.disabled){e.disabled=true;e.dataset.rod='1'}}else if(e.dataset.rod){e.disabled=false;delete e.dataset.rod}})}
+/* ---- ajuste individual dentro do plano do grupo ---- */
+const ajOf=x=>x.ajg||{f:1,ses:'',seco:''};
+function gpDerive(gp,x){const a=ajOf(x),f=+a.f||1,sm=a.ses!==''&&a.ses!=null?+a.ses:null,cm=a.seco!==''&&a.seco!=null?+a.seco:null;const wk=jclone(gp.wk)||{};
+ Object.values(wk).forEach(o=>{if(!o)return;if(o.km!==''&&o.km!=null&&f!==1)o.km=Math.round(+o.km*f*10)/10;if(sm!=null&&o.ses!==''&&o.ses!=null)o.ses=Math.min(+o.ses,sm);if(cm!=null&&o.seco!==''&&o.seco!=null)o.seco=Math.min(+o.seco,cm)});
+ return {e:jclone(gp.e),wk,a:{km:Math.round(+gp.a.km*f*10)/10,ses:sm!=null?Math.min(+gp.a.ses,sm):gp.a.ses,seco:cm!=null?Math.min(+gp.a.seco,cm):gp.a.seco,pisc:gp.a.pisc}}}
+const dSig=d=>JSON.stringify([d.e,d.wk,d.a.km,d.a.ses,d.a.seco,d.a.pisc]);
+const gpMatch=(gp,x)=>gpSig(x)===dSig(gpDerive(gp,x));
+gpApply=function(gp,x){if(!x._own&&x.gfol==null)x._own={e:jclone(x.e),wk:jclone(x.wk),a:{km:x.a.km,ses:x.a.ses,seco:x.a.seco,pisc:x.a.pisc}};const d=gpDerive(gp,x);x.e=d.e;x.wk=d.wk;Object.assign(x.a,d.a);x.gfol=true;if(x.shared)pushAth(x)};
+gpSync=function(gp){gpFollowers(gp).forEach(x=>{if(!gpMatch(gp,x))gpApply(gp,x)})};
+gpEdited=function(){if(!S)return;if(S.gp){gpSync(S);return}const gp=gpOf(S.grupo);if(gp&&S.gfol!==false&&!gpMatch(gp,S)){S.gfol=false;TOAST.textContent=`${S.a.nome} passou a ter plano individual: deixou de seguir o plano do grupo ${S.grupo}.`}};
+gpOnSwitch=function(x){if(x.gp)return;const gp=gpOf(x.grupo);if(gp&&x.gfol!==false&&!gpMatch(gp,x))gpApply(gp,x)};
+function ajBar(){if(S.gp)return '';const gp=gpOf(S.grupo);if(!gp||S.gfol===false)return '';const a=ajOf(S);const fs=[60,65,70,75,80,85,90,95,100,105,110];
+ return `<div class="gpbar ajbar"><b>Ajuste individual</b><span class="ajf"><label>Volume do grupo<select data-ajg="f">${fs.map(v=>`<option value="${v/100}"${Math.round((+a.f||1)*100)===v?' selected':''}>${v}%</option>`).join('')}</select></label><label>Máx. sessões de água/semana<input type="number" min="1" max="14" data-ajg="ses" value="${esc(a.ses??'')}" placeholder="${esc(gp.a.ses)}"></label><label>Máx. sessões de seco/semana<input type="number" min="0" max="6" data-ajg="seco" value="${esc(a.seco??'')}" placeholder="${esc(gp.a.seco)}"></label></span><span class="hint">Continua a seguir o grupo e a receber as alterações. As sessões editadas à mão no plano do grupo não são reduzidas.</span></div>`}
+/* ---- estado e aprovação ---- */
+const ESTP={rasc:['Rascunho','#64748b'],rev:['Em revisão','#b45309'],apr:['Aprovado','#15803d']};
+const apOwner=()=>S.gp?S:(gpOf(S.grupo)&&S.gfol!==false?gpOf(S.grupo):S);
+function apSnap(x){return withAth(x,()=>{PLAN=buildPlan();return PLAN.weeks.map(w=>({mon:w.mon,km:w.km,ph:w.ph,load:Math.round(w.load)}))})}
+function renderApBar(){const el=$('#apBar');if(!el)return;const x=apOwner(),st=x.est||{s:'rasc'},[lab,c]=ESTP[st.s]||ESTP.rasc;const chg=x.apr&&x.apr.sig!==gpSig(x);const ed=canEditX(x),ap=canApproveX(x),r=myRole();
+ const ids=[st.por,x.apr&&x.apr.por].filter(Boolean);if(ids.some(i=>!(i in NAMES)))resolveNames(ids).then(ok=>{if(ok)renderApBar()});
+ el.innerHTML=`<div class="apbar"><span class="estc" style="background:${c}">${lab}</span><span>${x!==S?`Estado do plano do grupo ${esc(x.grupo)}. `:''}${st.em?`${st.s==='apr'?'Aprovado':st.s==='rev'?'Submetido':'Alterado'} em ${dm(pd(st.em))} por ${esc(who(st.por))}.`:'Plano ainda não submetido.'}${chg?` <b class="warnc">Alterado desde a aprovação de ${dm(pd(x.apr.em))}.</b>`:''}${st.nota?` Nota: «${esc(st.nota)}»`:''}</span>
+ <span class="btns" style="margin:0">${ed&&st.s!=='rev'?`<button class="sec sm" type="button" data-apst="rev">Submeter para revisão</button>`:''}${ap&&(st.s!=='apr'||chg)?`<button class="sm" type="button" data-apst="apr">Aprovar</button>`:''}${ap&&st.s==='rev'?`<input id="apNota" placeholder="nota para o treinador" aria-label="Nota para o treinador" style="max-width:220px;min-height:34px"><button class="sec sm" type="button" data-apst="rasc">Devolver com nota</button>`:''}</span>${r.livre?'':`<span class="hint">Perfil: ${esc(PAPEIS[r.p].split(' —')[0])}${!ed?' · só leitura neste plano':''}</span>`}</div>`}
+function apSet(s){const x=apOwner();if(s==='apr'?!canApproveX(x):!canEditX(x)){TOAST.textContent='Sem permissão para esta ação.';return}const nota=s==='rasc'?($('#apNota')?.value||'').trim():'';const st={s,por:ME||null,em:iso(TODAY),nota};
+ x.est=st;x.esth=(x.esth||[]).concat([st]).slice(-30);if(s==='apr')x.apr={em:iso(TODAY),por:ME||null,sig:gpSig(x),wk:apSnap(x)};if(x.shared)pushAth(x);save(false);all();TOAST.textContent=s==='apr'?'Plano aprovado; versão congelada guardada para comparação.':s==='rev'?'Plano submetido para revisão.':'Plano devolvido ao treinador.'}
+function renderAprCmp(){const el=$('#aprCmp');if(!el)return;const x=apOwner();if(!x.apr||!x.apr.wk){el.innerHTML='<p class="hint">Ainda não há versão aprovada deste plano. Depois de aprovado, este gráfico compara o volume aprovado, o atual e o realizado.</p>';return}
+ const A=x.apr.wk,W=PLAN.weeks,st=weekStats();const mx=Math.max(...A.map(w=>w.km),...W.map(w=>w.km),...st.map(r=>r.km),1);const t0=Math.min(A[0].mon,W[0].mon),t1=Math.max(A[A.length-1].mon,W[W.length-1].mon)+7*DAY;
+ const Wd=1000,l=40,r=10,top=10,h=200,X=t=>l+(t-t0)/(t1-t0)*(Wd-l-r),Y=k=>top+h-k/mx*h,bw=Math.max(2,(Wd-l-r)/((t1-t0)/(7*DAY))-3);
+ let g=`<svg viewBox="0 0 ${Wd} ${top+h+22}" style="width:100%;height:auto;font:11px system-ui" role="img" aria-label="Volume aprovado, atual e realizado">`;for(let k=0;k<=mx;k+=10)g+=`<line x1="${l}" x2="${Wd-r}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--line)"/><text x="${l-5}" y="${Y(k)+4}" text-anchor="end" fill="var(--mut)">${k}</text>`;
+ st.forEach(rw=>{if(rw.m<t0||rw.m>=t1)return;g+=`<rect x="${X(rw.m)+1}" y="${Y(rw.km)}" width="${bw}" height="${top+h-Y(rw.km)}" fill="#93c5fd"><title>Realizado ${dm(rw.m)}: ${fmtKm(rw.km)} km</title></rect>`});
+ g+=`<polyline fill="none" stroke="#15803d" stroke-width="2" stroke-dasharray="6 4" points="${A.map(w=>`${X(w.mon+3.5*DAY).toFixed(1)},${Y(w.km).toFixed(1)}`).join(' ')}"/><polyline fill="none" stroke="#042C53" stroke-width="2.2" points="${W.map(w=>`${X(w.mon+3.5*DAY).toFixed(1)},${Y(w.km).toFixed(1)}`).join(' ')}"/>`;
+ const ms=[];for(let t=t0;t<t1;t+=DAY){if(new Date(t).getUTCDate()===1)ms.push(t)}ms.forEach(t=>g+=`<text x="${X(t)}" y="${top+h+15}" fill="var(--mut)">${MESES[new Date(t).getUTCMonth()]}</text>`);
+ const kA=A.reduce((a,w)=>a+w.km,0),kW=W.reduce((a,w)=>a+w.km,0),kR=st.reduce((a,r)=>a+r.km,0);const dif=W.filter(w=>{const a=A.find(q=>q.mon===w.mon);return a&&Math.abs(a.km-w.km)>=0.5}).length;
+ el.innerHTML=g+`</svg><div class="legend"><span><i style="background:#15803d"></i>Aprovado em ${dm(pd(x.apr.em))}</span><span><i style="background:#042C53"></i>Plano atual</span><span><i style="background:#93c5fd;height:10px"></i>Realizado</span></div><p class="hint">Total aprovado ${Math.round(kA)} km · atual ${Math.round(kW)} km (${kW>=kA?'+':''}${Math.round((kW/kA-1)*100)}%) · realizado até hoje ${Math.round(kR)} km · ${dif} semana(s) com volume diferente do aprovado.</p>`}
+/* ---- perfis e permissões (DTN) ---- */
+async function renderPerfis(){const el=$('#perfisBox');if(!el)return;const P=DB.fpn.perfis=DB.fpn.perfis||{},G=(DB.fpn.grupos||[]).map(g=>g.nome),r=myRole();
+ if(!rdb){el.innerHTML='<p class="hint">Os perfis só se aplicam com a base partilhada. Neste browser, quem abre a aplicação pode alterar tudo.</p>';return}
+ await resolveNames(Object.keys(P));const ed=r.p==='dtn'&&MEED!==false;
+ el.innerHTML=`<p class="hint">${Object.keys(P).length?'Quem não estiver na lista fica só com leitura, exceto os Editores e o proprietário da aplicação, que têm o perfil Direção Técnica.':'Sem perfis definidos: todos os que podem escrever na base partilhada alteram tudo. Ao acrescentar o primeiro perfil, os restantes passam a só leitura.'} A proteção funciona dentro do planeador; o acesso à base partilhada continua a depender da partilha da aplicação.</p>
+ ${Object.keys(P).length?`<div class="scroll"><table class="stack"><thead><tr><th>Pessoa</th><th>Perfil</th><th>Grupos</th><th></th></tr></thead><tbody>${Object.entries(P).map(([id,v])=>`<tr><td>${esc(who(id))}</td><td><select data-pfp="${esc(id)}" ${ed?'':'disabled'}>${Object.entries(PAPEIS).map(([k,t])=>`<option value="${k}"${k===v.p?' selected':''}>${esc(t.split(' —')[0])}</option>`).join('')}</select></td><td>${v.p==='dtn'||v.p==='leit'?'<span class="hint">todos</span>':G.map(g=>`<label class="pfg"><input type="checkbox" data-pfg="${esc(id)}|${esc(g)}" ${(v.g||[]).includes(g)?'checked':''} ${ed?'':'disabled'}>${esc(g)}</label>`).join('')}</td><td>${ed?`<button class="x" type="button" data-pfdel="${esc(id)}" aria-label="Remover">✕</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:''}
+ ${ed?`<div class="row4" style="margin-top:8px"><div style="grid-column:span 2"><label for="pfQ">Acrescentar pessoa</label><input id="pfQ" placeholder="nome da pessoa da organização" autocomplete="off"></div></div><ul id="pfHits" class="pfhits"></ul>`:'<p class="hint">Só a Direção Técnica (Editores) pode alterar os perfis.</p>'}
+ <p class="hint">Perfis: ${Object.values(PAPEIS).map(esc).join(' · ')}.</p>`}
+async function pfSearch(q){const ul=$('#pfHits');if(!ul||!UAPI||!UAPI.search){if(ul)ul.innerHTML='<li class="hint">Pesquisa de pessoas indisponível.</li>';return}try{const hs=await UAPI.search(q||'');ul.innerHTML='';(hs||[]).slice(0,8).forEach(h=>{const b=document.createElement('button');b.type='button';b.className='sec sm';b.dataset.pfadd=h.id;b.textContent='+ '+(h.name||'Pessoa');NAMES[h.id]=h.name||'';const li=document.createElement('li');li.appendChild(b);ul.appendChild(li)})}catch(e){ul.innerHTML='<li class="hint">Pesquisa indisponível.</li>'}}
+/* ---- seletor de dois níveis ---- */
+renderAthBar=function(){const G=(DB.fpn.grupos||[]).map(g=>g.nome);const cg=S.grupo&&G.includes(S.grupo)?S.grupo:'__';const orf=REAL().some(x=>!G.includes(x.grupo));
+ $('#grpSel').innerHTML=G.map(n=>`<option value="${esc(n)}"${n===cg?' selected':''}>${esc(n)} · ${REAL().filter(x=>x.grupo===n).length} nad.</option>`).join('')+(orf||!G.length?`<option value="__"${cg==='__'?' selected':''}>${G.length?'Sem grupo':'Todos os nadadores'}</option>`:'');
+ const inG=x=>cg==='__'?!G.includes(x.grupo):x.grupo===cg,gp=cg!=='__'?gpOf(cg):null;
+ const op=x=>`<option value="${esc(x.id)}"${x.id===S.id?' selected':''}>${x.gp?'▣ Plano do grupo':esc(x.a.nome)+' · '+esc(ESP[x.a.esp]?.n||'')+(gp?(x.gfol===false?' · individual':' · segue o grupo'+(+ajOf(x).f&&+ajOf(x).f!==1?' '+Math.round(ajOf(x).f*100)+'%':'')):'')+(x.sample?' (exemplo)':x.shared?'':' (local)')}${canEditX(x)?'':' 🔒'}</option>`;
+ $('#athSel').innerHTML=(gp?op(gp):'')+REAL().filter(inG).map(op).join('')+(cg!=='__'&&!gp?'<option value="__newgp">＋ Criar plano do grupo</option>':'');
+ $('#grupos').innerHTML=grupos().map(g=>`<option value="${esc(g)}">`).join('');$('#shareAth').style.display=rdb&&!S.shared?'':'none';const dt=$('#athDot');if(dt)dt.style.background=gcol(S.grupo);$('.athbar').style.setProperty('--gc',gcol(S.grupo))};
+/* ---- ocupação da piscina ---- */
+const tmin=s=>{const m=String(s||'').match(/(\d{1,2})[:h](\d{2})\s*[-–]\s*(\d{1,2})[:h](\d{2})/);return m?[+m[1]*60+ +m[2],+m[3]*60+ +m[4]]:null};
+const lanes=s=>{const o=new Set();String(s||'').split(/[,;\s]+/).forEach(p=>{const m=p.match(/^(\d+)(?:-(\d+))?$/);if(m){for(let i=+m[1];i<=+(m[2]||m[1]);i++)o.add(i)}});return [...o]};
+function poolCard(d){const G=grpList().filter(o=>!o.all);if(!G.length)return '';const B=[];G.forEach(o=>{const g=o.g;['M','T'].forEach(p=>{const r=sesAt(o.ref,d,p);if(!r.s)return;const tm=tmin(p==='M'?g.hM:g.hT),ln=lanes(g.pistas);B.push({g,p,tm,ln,pool:(g.piscina||'Piscina').trim(),km:r.s.tot/1000})})});
+ const miss=B.filter(b=>!b.tm||!b.ln.length);const ok=B.filter(b=>b.tm&&b.ln.length);const conf=[];ok.forEach((a,i)=>ok.slice(i+1).forEach(b=>{if(a.pool.toLowerCase()===b.pool.toLowerCase()&&a.tm[0]<b.tm[1]&&b.tm[0]<a.tm[1]){const sh=a.ln.filter(x=>b.ln.includes(x));if(sh.length)conf.push(`${a.g.nome} e ${b.g.nome} na ${a.pool}, pista(s) ${sh.join(', ')}, entre ${hm(Math.max(a.tm[0],b.tm[0]))} e ${hm(Math.min(a.tm[1],b.tm[1]))}`)}}));
+ const pools=[...new Set(ok.map(b=>b.pool))];const N=Math.max(+DB.fpn.nPistas||8,...ok.flatMap(b=>b.ln));
+ const grid=pools.map(pl=>{const bs=ok.filter(b=>b.pool===pl);const h0=Math.min(...bs.map(b=>b.tm[0]))-30,h1=Math.max(...bs.map(b=>b.tm[1]))+30;const Wd=1000,l=60,rr=10,lh=20,X=m=>l+(m-h0)/(h1-h0)*(Wd-l-rr);
+  let g=`<h4 style="margin:10px 0 4px">${esc(pl)}</h4><svg viewBox="0 0 ${Wd} ${N*lh+26}" style="width:100%;height:auto;font:11px system-ui" role="img" aria-label="Ocupação das pistas">`;for(let i=1;i<=N;i++)g+=`<rect x="${l}" y="${(i-1)*lh}" width="${Wd-l-rr}" height="${lh-2}" fill="var(--line)" opacity=".35"/><text x="${l-6}" y="${(i-1)*lh+14}" text-anchor="end" fill="var(--mut)">Pista ${i}</text>`;
+  for(let m=Math.ceil(h0/60)*60;m<=h1;m+=60)g+=`<line x1="${X(m)}" x2="${X(m)}" y1="0" y2="${N*lh}" stroke="var(--line)"/><text x="${X(m)}" y="${N*lh+14}" text-anchor="middle" fill="var(--mut)">${hm(m)}</text>`;
+  bs.forEach(b=>b.ln.forEach(i=>{if(i>N)return;g+=`<rect x="${X(b.tm[0])}" y="${(i-1)*lh}" width="${X(b.tm[1])-X(b.tm[0])}" height="${lh-2}" rx="3" fill="${gcol(b.g.nome)}" opacity=".85"><title>${esc(b.g.nome)} · ${b.p==='M'?'manhã':'tarde'} · ${hm(b.tm[0])}–${hm(b.tm[1])} · ${fmtKm(b.km)} km</title></rect><text x="${X(b.tm[0])+4}" y="${(i-1)*lh+13}" fill="#fff" pointer-events="none">${esc(b.g.nome.slice(0,14))}</text>`}));return g+'</svg>'}).join('');
+ return `<div class="card" style="margin-top:16px"><h3>Ocupação da piscina — ${dm(d)}</h3>${conf.length?`<div class="alert">Sobreposição: ${conf.map(esc).join('; ')}.</div>`:ok.length?'<p class="okm">Sem sobreposições de pistas.</p>':''}${grid}${miss.length?`<p class="hint">Sem piscina, pistas ou horário definidos para sessões deste dia: ${[...new Set(miss.map(b=>b.g.nome+' ('+(b.p==='M'?'manhã':'tarde')+')'))].map(esc).join(', ')}. Defina-os no cartão do grupo (Perfil do nadador → Grupos de treino).</p>`:''}</div>`}
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+/* ---- comparação de épocas ---- */
+function curSeason(){const keep=S.hist;S.hist=[];try{archiveSeason();return S.hist[0]}finally{S.hist=keep}}
+function renderSeasonCmp(){const el=$('#seasonCmp');if(!el)return;const H=(S.hist||[]).filter(h=>h.ep);if(!H.length){el.innerHTML='<p class="hint">Arquive uma época para a poder comparar com a atual. Épocas arquivadas a partir de agora guardam também o volume semana a semana.</p>';return}
+ const sel=$('#scEp')?.value;const h=H.find(x=>x.ep===sel)||H[H.length-1],c=curSeason();const hi=z=>['AEM','AEI','PAE','CLA','PLA','CALA','PALA','RP'].reduce((a,k)=>a+(z[k]||0),0),tot=z=>ZN.reduce((a,k)=>a+(z[k]||0),0)||1;
+ const R=[['Volume planeado (km)',Math.round(c.kmPlan),Math.round(h.kmPlan)],['Volume realizado (km)',Math.round(c.kmReal),Math.round(h.kmReal)],['Média semanal planeada (km)',f2(c.meanPlan||0,1),f2(h.meanPlan||0,1)],['% do volume no limiar ou acima',Math.round(hi(c.zt)/tot(c.zt)*100)+'%',Math.round(hi(h.zt)/tot(h.zt)*100)+'%'],['Sessões realizadas',c.sessReal,h.sessReal],['Carga sRPE total (UA)',Math.round(c.srpe),Math.round(h.srpe)],['Melhor marca na especialidade',c.best?ft(c.best):'—',h.best?ft(h.best):'—'],['Modelo de periodização',(MODELO[c.modelo]||'').split(' (')[0].split(':')[0],(MODELO[h.modelo]||'').split(' (')[0].split(':')[0]]];
+ let chart='';if(h.wks&&h.wks.length){const cw=PLAN.weeks.map(w=>w.km),hw=h.wks.map(w=>w.km),n=Math.max(cw.length,hw.length),mx=Math.max(...cw,...hw,1),Wd=1000,l=40,top=8,hh=170,X=i=>l+i/(n-1||1)*(Wd-l-10),Y=k=>top+hh-k/mx*hh;
+  chart=`<svg viewBox="0 0 ${Wd} ${top+hh+22}" style="width:100%;height:auto;font:11px system-ui" role="img" aria-label="Volume semanal das duas épocas">${[0,10,20,30,40,50,60,70,80].filter(k=>k<=mx).map(k=>`<line x1="${l}" x2="${Wd-10}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--line)"/><text x="${l-5}" y="${Y(k)+4}" text-anchor="end" fill="var(--mut)">${k}</text>`).join('')}<polyline fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" points="${hw.map((k,i)=>`${X(i).toFixed(1)},${Y(k).toFixed(1)}`).join(' ')}"/><polyline fill="none" stroke="#042C53" stroke-width="2.4" points="${cw.map((k,i)=>`${X(i).toFixed(1)},${Y(k).toFixed(1)}`).join(' ')}"/>${[1,10,20,30,40,50].filter(i=>i<=n).map(i=>`<text x="${X(i-1)}" y="${top+hh+15}" text-anchor="middle" fill="var(--mut)">sem. ${i}</text>`).join('')}</svg><div class="legend"><span><i style="background:#042C53"></i>Época atual</span><span><i style="background:#94a3b8"></i>${esc(h.ep)}</span></div>`}
+ el.innerHTML=`<div class="row4" style="max-width:420px"><div><label for="scEp">Comparar com</label><select id="scEp">${H.map(x=>`<option${x===h?' selected':''}>${esc(x.ep)}</option>`).join('')}</select></div></div>${chart}<div class="scroll"><table class="stack"><thead><tr><th>Indicador</th><th class="n">Época atual (${esc(c.ep)})</th><th class="n">${esc(h.ep)}</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r[0]}</td><td class="n">${esc(String(r[1]))}</td><td class="n">${esc(String(r[2]))}</td></tr>`).join('')}</tbody></table></div>${h.wks?'':'<p class="hint">Esta época foi arquivada antes de se guardar o volume semana a semana: só há totais.</p>'}`}
+/* ---- mapa semanal A3 ---- */
+async function weekPoster(){const L=grpList();const w0=PLAN.weeks[+($('#rep-wk')?.value||0)]||selW();if(!w0)return;const mon=w0.mon;TOAST.textContent='A preparar…';await loadLib(['jspdf@2.5.1/dist/jspdf.umd.min.js','jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js']);
+ const D=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];const rows=L.map(o=>withAth(o.ref,()=>{PLAN=buildPlan();const w=PLAN.weeks.find(x=>x.mon===mon);if(!w)return {h:{g:o.g.nome,sub:'sem plano nesta semana'},c:D.map(()=>({t:'—',mag:0}))};const ss=genWeek(w);const cd=w.comps.filter(c=>c.t!=='C');const cdays=cd.map(c=>Math.round((c.t0-w.mon)/DAY));const sd=[0,2,4,1,3,5].filter(d=>!cdays.includes(d)).slice(0,w.seco);const tests=weekTests(w).map(id=>tlib().find(t=>t.id===id)?.nome).filter(Boolean);
+  const cells=D.map((_,d)=>{const c=cd.find(x=>Math.round((x.t0-w.mon)/DAY)===d);const t=[];if(c)t.push(`COMPETIÇÃO ${c.t}: ${c.n}`);ss.filter(s=>s.d===d).forEach(s=>{t.push(`${s.p==='M'?'Manhã':'Tarde'} · ${fmtKm(s.tot/1000)} km · mag. ${s.mag}`);(s.custom?s.custom.split('\n').filter(l=>/^\s*\[|^\s*\d+\s*[x×]/.test(l)).slice(0,3):s.built.map(b=>`${b.mix?'':'['+b.z+'] '}${b.t}`)).forEach(l=>t.push('  '+l.trim()))});if(sd.includes(d))t.push(`Seco: ${SECO[w.fk]?SECO[w.fk].t.split(' (')[0]:'sim'}`);if(d===0&&tests.length)t.push('Testes na semana: '+tests.join(', '));return {t:t.join('\n')||'Folga',mag:Math.max(0,...ss.filter(s=>s.d===d).map(s=>s.mag)),comp:!!c}});
+  return {h:{g:o.g.nome,sub:`${PH[w.ph].n} · ${w.mic.toLowerCase()} · ${fmtKm(w.km)} km`},c:cells}}));
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a3',orientation:'landscape'});doc.setFillColor(4,44,83);doc.rect(0,0,420,16,'F');doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(255,255,255);doc.text(pdfS(`Mapa semanal da piscina · ${dm(mon)} a ${dm(mon+6*DAY)}`),12,10.5);doc.setFontSize(9);doc.text(pdfS('FPN · Direção Técnica Nacional'),408,10.5,{align:'right'});
+ doc.autoTable({startY:22,margin:{left:10,right:10},head:[['Grupo',...D.map((x,i)=>pdfS(`${x} ${dm(mon+i*DAY)}`))]],body:rows.map(r=>[pdfS(r.h.g+'\n'+r.h.sub),...r.c.map(c=>pdfS(c.t))]),styles:{fontSize:9.5,cellPadding:2.4,valign:'top',lineColor:[201,211,221],lineWidth:.2,overflow:'linebreak'},headStyles:{fillColor:[24,95,165],textColor:[255,255,255],fontSize:10},columnStyles:{0:{cellWidth:44,fontStyle:'bold',fontSize:10.5},1:{cellWidth:50.8},2:{cellWidth:50.8},3:{cellWidth:50.8},4:{cellWidth:50.8},5:{cellWidth:50.8},6:{cellWidth:50.8},7:{cellWidth:50.8}},
+  didParseCell:dt=>{if(dt.section!=='body')return;const r=rows[dt.row.index];if(!r)return;if(dt.column.index===0){dt.cell.styles.fillColor=hexRGB(gcol(r.h.g));dt.cell.styles.textColor=[255,255,255];return}const c=r.c[dt.column.index-1];if(!c)return;if(c.comp){dt.cell.styles.fillColor=[254,226,226];return}if(c.mag)dt.cell.styles.fillColor=hexRGB(MCF[c.mag]==='#E2231A'?'#FCA5A5':MCF[c.mag])}});
+ doc.setFontSize(8);doc.setTextColor(81,98,115);doc.setFont('helvetica','normal');doc.text(pdfS('Cor da célula = magnitude da sessão mais exigente do dia (azul claro = baixa, azul = média, rosa = alta); fundo vermelho claro = competição. Ritmos individuais na folha de piscina de cada sessão.'),10,doc.lastAutoTable.finalY+6);
+ saveFile(fname('Mapa_Semanal_A3_'+iso(mon))+'.pdf',doc.output('blob'),TOAST)}
+/* ---- guia de primeira utilização ---- */
+const GUIA=[['hoje','Hoje','A página inicial: a sessão do dia de cada grupo, folhas de piscina, registo rápido, quem falta registar, próximas competições e comparação entre grupos.'],
+ ['perfil','1. Perfil e grupos','Crie os grupos de treino (por distância ou especialidade), coloque os nadadores em cada grupo e use «Criar plano do grupo». No topo, escolha primeiro o grupo e depois o plano do grupo ou um nadador.'],
+ ['ritmos','2. Testes e ritmos','Registe as melhores marcas e os testes (T3000, velocidade crítica, step test). Os ritmos, FC e lactato de cada zona saem daqui, para cada nadador.'],
+ ['calendario','3. Calendário e modelo','Marque as competições A, B e C e os estágios, escolha o modelo de periodização, o taper e, se quiser, um modelo diferente por macrociclo.'],
+ ['plano','4. Macroestrutura','Veja a época em macrociclos e fases, com o volume semanal e as alterações sugeridas. Pode dividir a época em quantos macrociclos quiser.'],
+ ['meso','5. Mesociclos','Ajuste a duração dos mesociclos arrastando os limites no planograma, ou na tabela.'],
+ ['micro','6. Microciclos','Tipifique cada semana (carga, choque, recuperação, taper) e ajuste volume, sessões e seco.'],
+ ['semana','7. Sessões de treino','Cada sessão é gerada com ritmos individuais. Pode editar o texto, copiar e colar sessões e arrastar tarefas-tipo para uma sessão.'],
+ ['controlo','8. Controlo e avaliação','Registe o treino (sRPE, FC, bem-estar) e acompanhe a carga, a monotonia, o ACWR e a comparação entre o plano aprovado, o atual e o realizado.'],
+ ['relatorios','9. Mapas e relatórios','Exporte em Word e PDF os mapas da macroestrutura, mesociclos e microciclos, as sessões completas, o relatório completo de cada grupo e o mapa semanal A3.']];
+let GI=-1;
+function guideShow(i){GI=i;let el=$('#guide');if(i<0||i>=GUIA.length){if(el)el.remove();document.querySelectorAll('.gpulse').forEach(a=>a.classList.remove('gpulse'));try{localStorage.setItem('fpn-guia-visto','1')}catch(e){}return}
+ if(!el){el=document.createElement('div');el.id='guide';el.setAttribute('role','dialog');el.setAttribute('aria-label','Guia de utilização');document.body.appendChild(el)}const [h,t,x]=GUIA[i];location.hash=h;
+ document.querySelectorAll('.gpulse').forEach(a=>a.classList.remove('gpulse'));document.querySelector(`#side a[href="#${h}"]`)?.classList.add('gpulse');
+ el.innerHTML=`<div class="gstep">Guia · ${i+1} de ${GUIA.length}</div><h3>${esc(t)}</h3><p>${esc(x)}</p><div class="btns" style="margin:0"><button class="sec sm" type="button" data-gd="-1" ${i?'':'disabled'}>Anterior</button><button class="sm" type="button" data-gd="1">${i===GUIA.length-1?'Concluir':'Seguinte'}</button><button class="x" type="button" data-gd="x">Fechar</button></div>`}
+/* ---- eventos ---- */
+function f3Click(t){if(t.dataset.apst){apSet(t.dataset.apst);return true}
+ if(t.dataset.pfdel){if(myRole().p!=='dtn')return true;delete DB.fpn.perfis[t.dataset.pfdel];save(false);pushPol();renderPerfis();all();return true}
+ if(t.dataset.pfadd){if(myRole().p!=='dtn')return true;DB.fpn.perfis=DB.fpn.perfis||{};if(!DB.fpn.perfis[t.dataset.pfadd])DB.fpn.perfis[t.dataset.pfadd]={p:'trein',g:[]};if(ME&&!DB.fpn.perfis[ME])DB.fpn.perfis[ME]={p:'dtn',g:[]};save(false);pushPol();renderPerfis();return true}
+ if(t.id==='posterA3'){weekPoster();return true}
+ if(t.id==='guideOpen'){guideShow(0);return true}
+ if(t.dataset.gd){guideShow(t.dataset.gd==='x'?-1:GI+(+t.dataset.gd));return true}
+ return false}
+document.addEventListener('change',ev=>{const t=ev.target;
+ if(t.id==='grpSel'){const n=t.value,G=(DB.fpn.grupos||[]).map(g=>g.nome);const x=n==='__'?REAL().find(a=>!G.includes(a.grupo)):(gpOf(n)||REAL().find(a=>a.grupo===n));if(x)switchAth(x.id);else{const g=(DB.fpn.grupos||[]).find(q=>q.nome===n);if(g&&canEditX({grupo:n})){const[y]=gpCreate(g);switchAth(y.id);TOAST.textContent=`Grupo ${n} sem nadadores: criado o plano do grupo.`}else renderAthBar()}return}
+ if(t.id==='athSel'&&t.value==='__newgp'){const g=(DB.fpn.grupos||[]).find(q=>q.nome===$('#grpSel').value);if(g){const[x,n]=gpCreate(g);switchAth(x.id);if(n)TOAST.textContent=`Plano do grupo criado. ${n} nadador(es) passam a segui-lo.`}return}
+ if(t.dataset.ajg){if(!canEditX(S)){TOAST.textContent='Sem permissão.';renderGpBar();return}const gp=gpOf(S.grupo);if(!gp)return;S.ajg=Object.assign({f:1,ses:'',seco:''},S.ajg);S.ajg[t.dataset.ajg]=t.dataset.ajg==='f'?+t.value:(t.value===''?'':+t.value);gpApply(gp,S);undoPush();save();renderForm();all();return}
+ if(t.dataset.gpi){const[i,k]=t.dataset.gpi.split('|'),g=(DB.fpn.grupos||[])[+i];if(g){g[k]=t.value.trim();save(false);pushPol();if(CURV==='hoje')renderHoje()}return}
+ if(t.id==='nPistas'){DB.fpn.nPistas=+t.value||8;save(false);pushPol();renderHoje();return}
+ if(t.id==='scEp'){renderSeasonCmp();return}
+ if(t.dataset.pfp){const v=DB.fpn.perfis[t.dataset.pfp];if(v&&myRole().p==='dtn'){v.p=t.value;save(false);pushPol();renderPerfis();all()}return}
+ if(t.dataset.pfg){const[id,g]=t.dataset.pfg.split('|'),v=DB.fpn.perfis[id];if(v&&myRole().p==='dtn'){v.g=v.g||[];v.g=t.checked?[...new Set([...v.g,g])]:v.g.filter(x=>x!==g);save(false);pushPol();all()}return}});
+let PFT=null;document.addEventListener('input',ev=>{if(ev.target.id==='pfQ'){clearTimeout(PFT);PFT=setTimeout(()=>pfSearch(ev.target.value),250)}});
+document.addEventListener('focusin',ev=>{if(ev.target.id==='pfQ'&&!$('#pfHits').children.length)pfSearch('')});
+function renderFlowAll(){const W=PLAN.weeks;renderGpBar();$('#gpBar').insertAdjacentHTML('beforeend',ajBar());renderApBar();renderAprCmp();renderSeasonCmp();{const b=document.querySelector('#gpBar .gpbar');if(b&&S.grupo)b.style.borderLeftColor=gcol(S.grupo);const dt=$('#athDot');if(dt){dt.style.background=gcol(S.grupo);dt.title='Grupo: '+(S.grupo||'—')}}renderMesoDrag();renderHoje();renderAtleta();renderBackups();renderDock();undoBase();setTimeout(applyRO,0);renderMacModel();renderGroups();renderMxEd();renderDist();renderTaperEval();
  if($('#pgMacro'))$('#pgMacro').innerHTML=pgHTML(W);if($('#pgCal'))$('#pgCal').innerHTML=pgHTML(W,{short:1});
  if($('#pgLegend'))$('#pgLegend').innerHTML=pgLegendHTML();if($('#microLegend'))$('#microLegend').innerHTML='<b>Tipos de microciclo:</b> '+pgLegendHTML();
  if($('#macroTab'))$('#macroTab').innerHTML=W.length?blocksHTML([{table:macroTable(macros())}]):'';
@@ -1919,7 +2062,7 @@ function renderFlowAll(){const W=PLAN.weeks;renderGpBar();{const b=document.quer
  renderFlow();if(CURV==='relatorios')renderRep()}
 
 /* ================= RENDER ================= */
-let PLAN=buildPlan();
+let PLAN=buildPlan();setTimeout(()=>{try{if(!localStorage.getItem('fpn-guia-visto')&&!location.hash)guideShow(0)}catch(e){}},1200);
 const zcol=z=>`var(--${z})`;
 const ztag=z=>`<span class="zt" style="background:${zcol(z)};${z==='RP'?'color:var(--bg)':''}" title="${esc(zc(z).nome)}">${esc(zc(z).lab||z)}</span>`;
 function curWeek(){const W=PLAN.weeks;if(!W.length)return 0;const i=W.findIndex(w=>TODAY>=w.mon&&TODAY<w.mon+7*DAY);return i<0?0:i}
@@ -2134,7 +2277,7 @@ let RENDERING=0;
 function all(){RENDERING++;try{all0()}finally{RENDERING--}}
 function all0(){DB.atletas.forEach(x=>{norm(x);if(x.sample&&!x.kmCal){x.kmCal=1;withAth(x,()=>{PLAN=buildPlan();if(PLAN.peakSug)x.a.km=PLAN.peakSug})}if(x.reg==null)withAth(x,()=>{PLAN=buildPlan();x.reg=sampleReg()});if(x.sample&&!x.well.length&&!x.wellDone){x.wellDone=1;let sd0=x.a.nome.length*13;const rnd=()=>{sd0=(sd0*9301+49297)%233280;return sd0/233280};for(let i=34;i>=1;i--){const t=TODAY-i*DAY,hi=i<=3&&x===DB.atletas[0];x.well.push({d:iso(t),sono:cl(Math.round(2+rnd()*2+(hi?2:0)),1,7),str:cl(Math.round(2+rnd()*2),1,7),fad:cl(Math.round(3+rnd()*1.5+(hi?2:0)),1,7),dom:cl(Math.round(2+rnd()*2+(hi?1:0)),1,7),fcr:Math.round(48+rnd()*4+(hi?7:0)),hrv:+(78+rnd()*12-(hi?22:0)).toFixed(1),peso:+(+(x.f.peso||70)+rnd()*.8-.4).toFixed(1)})}}});
  applyZoneColors();PLAN=buildPlan();save(false);renderHints();renderKpis();renderChart();renderLegend();renderRecs();renderGrid();renderWeek();renderRitmos();renderControlo();renderFicha();if(CURV==='equipa')renderEquipa();renderFontes();renderPolExtras();renderZcfg();renderTlib();renderAthBar();if(CURV==='tarefas')renderTasks();renderFlowAll()}
-function edited(){gpEdited();undoPush();autoBackup();dirtyAt=Date.now();save();all()}
+function edited(){if(permGuard())return;gpEdited();undoPush();autoBackup();dirtyAt=Date.now();save();all()}
 
 /* ================= EVENTOS ================= */
 const closeSide=()=>{$('#side').classList.remove('open');$('#scrim').classList.remove('on');$('#navTog').setAttribute('aria-expanded','false')};
@@ -2143,7 +2286,7 @@ function route(){const h=(location.hash||'#hoje').slice(1),v=VIEWS.includes(h)?h
  const na=document.querySelector(`#nav a[href="#${v}"] .lt`);if(na)$('#vtitle').textContent=na.textContent;closeSide();if(v==='tarefas')renderTasks();
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- if(v==='plano')renderChart();if(v==='semana')renderWeek();if(v==='controlo')renderBan();if(v==='ritmos')renderLac();if(v==='ficha')renderProg();document.body.dataset.v=v;if(v==='equipa')renderEquipa();if(v==='hoje')renderHoje();if(v==='atleta')renderAtleta();if(v==='semana')renderDock();if(v==='dados')renderBackups()}
+ if(v==='plano')renderChart();if(v==='semana')renderWeek();if(v==='controlo')renderBan();if(v==='ritmos')renderLac();if(v==='ficha')renderProg();document.body.dataset.v=v;if(v==='equipa')renderEquipa();if(v==='hoje')renderHoje();if(v==='atleta')renderAtleta();if(v==='semana')renderDock();if(v==='dados')renderBackups();if(v==='fontes')renderPerfis();setTimeout(applyRO,0)}
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 $('#scrim').addEventListener('click',closeSide);
 function switchAth(id){const x=DB.atletas.find(a=>a.id===id);if(!x)return;gpOnSwitch(x);S=x;DB.cur=id;loadStep(S.steps.length?S.steps.length-1:-1);renderForm();save(false);all()}
@@ -2183,7 +2326,11 @@ document.addEventListener('change',ev=>{const t=ev.target;if(RENDERING)return;
 document.addEventListener('click',ev=>{const c=ev.target.closest('[data-wi]');if(c&&!ev.target.closest('button')){S.sel=+c.dataset.wi;save(false);location.hash='semana';return}});
 document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;
  if(mxClick(t))return;
+ if(f3Click(t))return;
  if(impClick(t))return;
+ if((t.id==='gpDetach'||t.id==='gpFollow'||t.id==='gpRestore')&&!canEditX(S)){TOAST.textContent='Sem permissão para alterar este plano.';return}
+ if(t.dataset.gplan!=null&&!canEditX({grupo:((DB.fpn.grupos||[])[+t.dataset.gplan]||{}).nome})){TOAST.textContent='Sem permissão para este grupo.';return}
+ if(t.dataset.gpcopyb!=null&&!canEditX({grupo:document.querySelector(`[data-gpcopy="${t.dataset.gpcopyb}"]`)?.value})){TOAST.textContent='Sem permissão para o grupo de destino.';return}
  if(gpClick(t))return;
  if(grpMacClick(t))return;
  if(t.dataset.rep){const[k,f]=t.dataset.rep.split('|');doReport(k,f);return}
