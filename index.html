@@ -218,6 +218,13 @@ body[data-v=atleta] #flow,body[data-v=atleta] #gpBar,body[data-v=atleta] #resumo
 #side a.gpulse{outline:3px solid #BA7517;outline-offset:-3px;border-radius:8px}
 #guide{position:fixed;right:20px;bottom:20px;z-index:60;max-width:380px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-top:6px solid #BA7517;border-radius:14px;padding:14px 16px;box-shadow:0 12px 32px rgba(4,44,83,.28)}#guide h3{margin:2px 0 6px;color:#042C53}#guide p{margin:0 0 10px;font-size:14.5px}.gstep{font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 body.ro .view:not(#v-hoje):not(#v-relatorios):not(#v-atleta) .btns button:not([data-rep]):not([data-prev]){opacity:.55}
+
+.sidex{display:flex;gap:6px;margin:0 0 10px}.sidex button{flex:1;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 4px;font-size:12.5px;cursor:pointer;position:relative}
+.sidex button.novnew::after{content:"";position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:#E2231A}
+#modal{position:fixed;inset:0;z-index:80;background:rgba(4,44,83,.45);display:flex;align-items:center;justify-content:center;padding:16px}#modal[hidden]{display:none}
+#modal .mbox{background:var(--panel);color:var(--ink);border-radius:14px;border-top:6px solid #BA7517;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:16px 18px;box-shadow:0 16px 40px rgba(0,0,0,.3)}#modal h3{margin-top:0;color:#042C53}#modal h4{margin:12px 0 4px}#modal label{display:block;margin:8px 0}#modal textarea{width:100%}
+.sreg label{display:block;margin:8px 0;font-size:15px}.sreg input[type=range]{width:80%;vertical-align:middle}.sreg output{font-weight:700;font-size:20px;margin-left:10px}.srow{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}.srow select,.srow input{min-height:42px;font-size:16px}.sreg button{width:100%;min-height:48px;font-size:16px;margin-top:8px}.atreg{border-color:#185FA5}
+body.nadmode #side,body.nadmode .athbar,body.nadmode #flow,body.nadmode #gpBar,body.nadmode #apBar,body.nadmode .navtog,body.nadmode #v-atleta>.hint{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -227,6 +234,7 @@ body.ro .view:not(#v-hoje):not(#v-relatorios):not(#v-atleta) .btns button:not([d
   <div class="brand"><small>FPN · Direção Técnica Nacional</small>Planeador de Treino</div>
   <nav id="nav">
     <button class="guidebtn" id="guideOpen" type="button">? Guia de utilização</button>
+    <div class="sidex"><button type="button" id="sugBtn">💬 Enviar sugestão</button><button type="button" id="novBtn">✦ Novidades</button></div>
     <a href="#hoje" class="hjnav"><span class="ic" aria-hidden="true">◉</span><span class="lt">Hoje</span></a>
     <h4>Fluxo de planeamento</h4>
     <a href="#perfil" class="stp" data-step="perfil"><span class="sn">1</span><span class="lt">Perfil do nadador</span></a>
@@ -601,6 +609,8 @@ body.ro .view:not(#v-hoje):not(#v-relatorios):not(#v-atleta) .btns button:not([d
 <section id="v-fontes" class="view band">
   <h2>Perfis e permissões</h2>
   <div class="card" id="perfisBox" style="margin-bottom:18px"></div>
+  <h2>Sugestões dos utilizadores</h2>
+  <div class="card" id="sugBox" style="margin-bottom:18px"></div>
   <h2>Política técnica FPN</h2>
   <div class="card">
     <p class="hint">Fixa as opções da Direção Técnica para todos os nadadores. Com a base partilhada, só Editores e o proprietário podem alterar a política.</p>
@@ -1895,8 +1905,9 @@ function renderAtleta(){const el=$('#atBody');if(!el||CURV!=='atleta')return;if(
  <p class="atname" style="border-color:${S.gp?gcol(S.grupo):gcol(S.grupo)}">${esc(S.a.nome)}${w?` · ${esc(PH[w.ph].n)} · ${esc(w.mic.toLowerCase())}`:''}</p>
  ${nx?`<p class="atnx">Faltam <b>${Math.ceil((pd(nx.d)-ATD)/DAY)}</b> dias para ${esc(nx.n)}</p>`:''}
  ${comp?`<div class="atses atcomp"><h3>Competição</h3><p>${esc(comp.n)}</p></div>`:''}
- ${ss.map(s=>`<div class="atses"><h3>${s.p==='M'?'Manhã':'Tarde'} <span>${fmtKm(s.tot/1000)} km · ${MAG[s.mag].split(' (')[0].toLowerCase()}</span></h3><ol>${sessOut(s).map(l=>{const m=l.match(/^\[(\w+)\]/);return `<li${m&&ZI[m[1]]?` style="border-left-color:${hexOf(`var(--${m[1]})`)}"`:''}>${esc(l.replace(/; técnica \((.+)\); progressivos/,'; técnica; progressivos'))}</li>`}).join('')}</ol>${!S.gp?`<button class="sm" type="button" data-atreg="${s.key}">Registar este treino</button>`:''}</div>`).join('')||(!comp?'<div class="atses"><h3>Dia sem treino de água</h3><p>Descanso ativo.</p></div>':'')}
+ ${ss.map(s=>`<div class="atses"><h3>${s.p==='M'?'Manhã':'Tarde'} <span>${fmtKm(s.tot/1000)} km · ${MAG[s.mag].split(' (')[0].toLowerCase()}</span></h3><ol>${sessOut(s).map(l=>{const m=l.match(/^\[(\w+)\]/);return `<li${m&&ZI[m[1]]?` style="border-left-color:${hexOf(`var(--${m[1]})`)}"`:''}>${esc(l.replace(/; técnica \((.+)\); progressivos/,'; técnica; progressivos'))}</li>`}).join('')}</ol></div>`).join('')||(!comp?'<div class="atses"><h3>Dia sem treino de água</h3><p>Descanso ativo.</p></div>':'')}
  ${w&&secoDays.includes(dow)&&SECO[w.fk]?`<div class="atses"><h3>Seco <span>${esc(SECO[w.fk].t)}</span></h3><ul>${SECO[w.fk].ex.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
+ ${!S.gp?selfRegHTML(ss):''}
  <div class="atses"><h3>Os meus ritmos</h3><table class="atz"><tbody>${['AEL','AEM','AEI','PAE','CLA','RP'].map(z=>`<tr><td>${ztag(z)}</td><td>${esc(ZI[z].n)}</td><td class="n"><b>${pace(z,100)}</b> /100</td></tr>`).join('')}</tbody></table></div>`}
 /* ---- legenda e compactação dos relatórios ---- */
 function compactSes(B){const DR=new Map(),SC=new Map();let first=-1;
@@ -1977,7 +1988,7 @@ async function renderPerfis(){const el=$('#perfisBox');if(!el)return;const P=DB.
  if(!rdb){el.innerHTML='<p class="hint">Os perfis só se aplicam com a base partilhada. Neste browser, quem abre a aplicação pode alterar tudo.</p>';return}
  await resolveNames(Object.keys(P));const ed=r.p==='dtn'&&MEED!==false;
  el.innerHTML=`<p class="hint">${Object.keys(P).length?'Quem não estiver na lista fica só com leitura, exceto os Editores e o proprietário da aplicação, que têm o perfil Direção Técnica.':'Sem perfis definidos: todos os que podem escrever na base partilhada alteram tudo. Ao acrescentar o primeiro perfil, os restantes passam a só leitura.'} A proteção funciona dentro do planeador; o acesso à base partilhada continua a depender da partilha da aplicação.</p>
- ${Object.keys(P).length?`<div class="scroll"><table class="stack"><thead><tr><th>Pessoa</th><th>Perfil</th><th>Grupos</th><th></th></tr></thead><tbody>${Object.entries(P).map(([id,v])=>`<tr><td>${esc(who(id))}</td><td><select data-pfp="${esc(id)}" ${ed?'':'disabled'}>${Object.entries(PAPEIS).map(([k,t])=>`<option value="${k}"${k===v.p?' selected':''}>${esc(t.split(' —')[0])}</option>`).join('')}</select></td><td>${v.p==='dtn'||v.p==='leit'?'<span class="hint">todos</span>':G.map(g=>`<label class="pfg"><input type="checkbox" data-pfg="${esc(id)}|${esc(g)}" ${(v.g||[]).includes(g)?'checked':''} ${ed?'':'disabled'}>${esc(g)}</label>`).join('')}</td><td>${ed?`<button class="x" type="button" data-pfdel="${esc(id)}" aria-label="Remover">✕</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:''}
+ ${Object.keys(P).length?`<div class="scroll"><table class="stack"><thead><tr><th>Pessoa</th><th>Perfil</th><th>Grupos</th><th></th></tr></thead><tbody>${Object.entries(P).map(([id,v])=>`<tr><td>${esc(who(id))}</td><td><select data-pfp="${esc(id)}" ${ed?'':'disabled'}>${Object.entries(PAPEIS).map(([k,t])=>`<option value="${k}"${k===v.p?' selected':''}>${esc(t.split(' —')[0])}</option>`).join('')}</select></td><td>${v.p==='nad'?`<select data-pfa="${esc(id)}" ${ed?'':'disabled'} aria-label="Nadador"><option value="">Escolher o nadador…</option>${REAL().map(x=>`<option value="${esc(x.id)}"${x.id===v.aid?' selected':''}>${esc(x.a.nome)} · ${esc(x.grupo||'')}</option>`).join('')}</select>`:v.p==='dtn'||v.p==='leit'?'<span class="hint">todos</span>':G.map(g=>`<label class="pfg"><input type="checkbox" data-pfg="${esc(id)}|${esc(g)}" ${(v.g||[]).includes(g)?'checked':''} ${ed?'':'disabled'}>${esc(g)}</label>`).join('')}</td><td>${ed?`<button class="x" type="button" data-pfdel="${esc(id)}" aria-label="Remover">✕</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:''}
  ${ed?`<div class="row4" style="margin-top:8px"><div style="grid-column:span 2"><label for="pfQ">Acrescentar pessoa</label><input id="pfQ" placeholder="nome da pessoa da organização" autocomplete="off"></div></div><ul id="pfHits" class="pfhits"></ul>`:'<p class="hint">Só a Direção Técnica (Editores) pode alterar os perfis.</p>'}
  <p class="hint">Perfis: ${Object.values(PAPEIS).map(esc).join(' · ')}.</p>`}
 async function pfSearch(q){const ul=$('#pfHits');if(!ul||!UAPI||!UAPI.search){if(ul)ul.innerHTML='<li class="hint">Pesquisa de pessoas indisponível.</li>';return}try{const hs=await UAPI.search(q||'');ul.innerHTML='';(hs||[]).slice(0,8).forEach(h=>{const b=document.createElement('button');b.type='button';b.className='sec sm';b.dataset.pfadd=h.id;b.textContent='+ '+(h.name||'Pessoa');NAMES[h.id]=h.name||'';const li=document.createElement('li');li.appendChild(b);ul.appendChild(li)})}catch(e){ul.innerHTML='<li class="hint">Pesquisa indisponível.</li>'}}
@@ -2053,7 +2064,68 @@ document.addEventListener('change',ev=>{const t=ev.target;
  if(t.dataset.pfg){const[id,g]=t.dataset.pfg.split('|'),v=DB.fpn.perfis[id];if(v&&myRole().p==='dtn'){v.g=v.g||[];v.g=t.checked?[...new Set([...v.g,g])]:v.g.filter(x=>x!==g);save(false);pushPol();all()}return}});
 let PFT=null;document.addEventListener('input',ev=>{if(ev.target.id==='pfQ'){clearTimeout(PFT);PFT=setTimeout(()=>pfSearch(ev.target.value),250)}});
 document.addEventListener('focusin',ev=>{if(ev.target.id==='pfQ'&&!$('#pfHits').children.length)pfSearch('')});
-function renderFlowAll(){const W=PLAN.weeks;renderGpBar();$('#gpBar').insertAdjacentHTML('beforeend',ajBar());renderApBar();renderAprCmp();renderSeasonCmp();{const b=document.querySelector('#gpBar .gpbar');if(b&&S.grupo)b.style.borderLeftColor=gcol(S.grupo);const dt=$('#athDot');if(dt){dt.style.background=gcol(S.grupo);dt.title='Grupo: '+(S.grupo||'—')}}renderMesoDrag();renderHoje();renderAtleta();renderBackups();renderDock();undoBase();setTimeout(applyRO,0);renderMacModel();renderGroups();renderMxEd();renderDist();renderTaperEval();
+/* ---- cache dos planos e das sessões (rapidez com muitos nadadores) ---- */
+const PCACHE=new WeakMap(),GCACHE=new WeakMap();let FPNV='';
+{const _bp=buildPlan;buildPlan=function(){const k=JSON.stringify([S.a,S.e,S.wk,S.adj])+FPNV;const c=PCACHE.get(S);if(c&&c.k===k)return c.p;const p=_bp();PCACHE.set(S,{k,p});return p};
+ const _gw=genWeek;genWeek=function(w){const k=S.id+'|'+((PCACHE.get(S)||{}).k||'');const c=GCACHE.get(w);if(c&&c.k===k)return c.v;const v=_gw(w);GCACHE.set(w,{k,v});return v}}
+/* ---- perfil Nadador e registo feito pelo próprio nadador ---- */
+PAPEIS.nad='Nadador — só a sua vista e o seu registo';
+const AUTOREG={};let AUTOSUB={},MYREG=[],MYSUB=null;
+function nadMode(){const r=myRole();return r.p==='nad'&&r.aid?r:null}
+function enforceNad(){const r=nadMode();document.body.classList.toggle('nadmode',!!r);if(!r)return;if(S.id!==r.aid){const x=DB.atletas.find(a=>a.id===r.aid);if(x){S=x;DB.cur=x.id}}if(CURV!=='atleta')location.hash='atleta'}
+function myRegSub(){if(MYSUB||!rdb||!ME)return;try{MYSUB=rdb.collection('autoreg/'+ME+'/r').onSnapshot(sn=>{MYREG=sn.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))}));if(CURV==='atleta')renderAtleta()},()=>{})}catch(e){}}
+function coachSubs(){if(!rdb)return;const P=DB.fpn.perfis||{};Object.entries(P).forEach(([uid,v])=>{if(v.p!=='nad'||!v.aid||AUTOSUB[uid])return;try{AUTOSUB[uid]=rdb.collection('autoreg/'+uid+'/r').onSnapshot(sn=>{let ch=false;sn.docs.forEach(d=>{const o=JSON.parse(JSON.stringify(d.data()));if(mergeAuto(o))ch=true});if(ch){save(false);all()}},()=>{AUTOSUB[uid]='x'})}catch(e){AUTOSUB[uid]='x'}})}
+function mergeAuto(o){const x=DB.atletas.find(a=>a.id===o.aid);if(!x)return false;norm(x);let ch=false;
+ if(o.rpe!==''&&o.rpe!=null&&!(x.reg||[]).some(q=>q.d===o.d&&(q.slot||'')===(o.slot||''))){x.reg.push({d:o.d,slot:o.slot||'',min:+o.min||0,rpe:+o.rpe,km:o.km===''||o.km==null?'':+o.km,fad:'',src:'nad'});ch=true}
+ if([o.sono,o.str,o.fad,o.dom,o.omb].some(v=>v!==''&&v!=null)&&!(x.well||[]).some(w=>w.d===o.d)){x.well.push({d:o.d,sono:o.sono||'',str:o.str||'',fad:o.fad||'',dom:o.dom||'',omb:o.omb||'',fcr:'',hrv:'',peso:'',src:'nad'});ch=true}
+ if(ch&&x.shared&&canEditX(x))pushAth(x);return ch}
+function selfRegHTML(ss){const today=iso(ATD??TODAY);const mine=MYREG.filter(r=>r.aid===S.id).sort((a,b)=>a.d<b.d?1:-1);const done=mine.find(r=>r.d===today);
+ const opts=ss.map(s=>`<option value="${esc(s.key)}">${s.p==='M'?'Manhã':'Tarde'} · ${fmtKm(s.tot/1000)} km</option>`).join('');
+ return `<div class="atses atreg"><h3>O meu registo ${ATD===TODAY?'de hoje':'de '+dm(ATD)}</h3>${done?'<p class="okm">Já registado neste dia. Pode registar de novo para corrigir.</p>':''}
+ <form id="selfReg" class="sreg">${ss.length?`<label>Treino<select name="slot">${opts}<option value="">Outro / sem sessão</option></select></label>`:''}
+ <label>Esforço do treino (RPE 0–10)<input name="rpe" type="range" min="0" max="10" step="1" value="5" oninput="this.nextElementSibling.textContent=this.value"><output>5</output></label>
+ <div class="srow"><label>Minutos<input name="min" type="number" min="0" max="400" inputmode="numeric" value="${ss[0]?Math.round(ss[0].tot/1000*28):''}"></label><label>Km<input name="km" type="number" min="0" step="0.1" inputmode="decimal" value="${ss[0]?(ss[0].tot/1000).toFixed(1):''}"></label></div>
+ <p class="hint" style="margin:6px 0 2px">Como te sentes (1 = muito bem · 7 = muito mal)</p>
+ <div class="srow">${[['sono','Sono'],['str','Stress'],['fad','Fadiga'],['dom','Dores musculares']].map(([k,l])=>`<label>${l}<select name="${k}"><option value="">—</option>${[1,2,3,4,5,6,7].map(v=>`<option>${v}</option>`).join('')}</select></label>`).join('')}</div>
+ <label>Dor no ombro (0–10)<select name="omb"><option value="">—</option>${[0,1,2,3,4,5,6,7,8,9,10].map(v=>`<option>${v}</option>`).join('')}</select></label>
+ <label>Nota para o treinador<input name="nota" maxlength="200" placeholder="opcional"></label>
+ <button class="sm" type="submit">Enviar registo</button></form>
+ <p class="hint">${rdb&&ME?'O teu registo fica visível para ti e para a Direção Técnica e os treinadores com acesso de Editor; entra no controlo de carga do teu plano.':'Sem base partilhada: o registo fica guardado neste browser, no plano deste nadador.'}</p>
+ ${mine.length?`<details><summary>Os meus últimos registos</summary><ul>${mine.slice(0,10).map(r=>`<li>${dm(pd(r.d))} · RPE ${r.rpe}${r.min?' · '+r.min+' min':''}${r.fad?' · fadiga '+r.fad:''}</li>`).join('')}</ul></details>`:''}</div>`}
+async function selfRegSave(f){const fd=new FormData(f),o={aid:S.id,d:iso(ATD??TODAY),slot:fd.get('slot')||'',rpe:+fd.get('rpe'),min:fd.get('min')===''?'':+fd.get('min'),km:fd.get('km')===''?'':+fd.get('km'),sono:fd.get('sono')||'',str:fd.get('str')||'',fad:fd.get('fad')||'',dom:fd.get('dom')||'',omb:fd.get('omb')||'',nota:String(fd.get('nota')||'').slice(0,200),em:new Date().toISOString()};
+ if(rdb&&ME){try{await rdb.doc(`autoreg/${ME}/r/${S.id}_${o.d}_${o.slot||'x'}`).set(o);TOAST.textContent='Registo enviado. Obrigado!'}catch(e){TOAST.textContent='Não foi possível enviar o registo (sem permissão ou sem ligação).'}return}
+ S.reg=(S.reg||[]).filter(q=>!(q.d===o.d&&(q.slot||'')===o.slot));S.well=(S.well||[]).filter(w=>w.d!==o.d||w.src!=='nad');mergeAuto(o);save(false);all();TOAST.textContent='Registo guardado.'}
+document.addEventListener('submit',ev=>{if(ev.target.id==='selfReg'){ev.preventDefault();selfRegSave(ev.target)}});
+/* ---- sugestões dos utilizadores ---- */
+let SUGS=[],SUGSUB=null;const SUGEST={nova:'Nova',anal:'Em análise',feita:'Feita',rec:'Não avança'};
+function sugSub(){if(SUGSUB||!rdb)return;try{SUGSUB=rdb.collection('sugestoes').onSnapshot(sn=>{SUGS=sn.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})).sort((a,b)=>a.em<b.em?1:-1);resolveNames(SUGS.map(s=>s.quem)).then(()=>renderSugs());renderSugs()},()=>{})}catch(e){}}
+function localSugs(){try{return JSON.parse(localStorage.getItem('fpn-sugestoes')||'[]')}catch(e){return []}}
+function renderSugs(){const el=$('#sugBox');if(!el)return;const L=rdb?SUGS:localSugs();const dtn=myRole().p==='dtn';
+ el.innerHTML=L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Tipo</th><th>Página</th><th>Sugestão</th><th>Quem</th><th>Estado</th></tr></thead><tbody>${L.map(s=>`<tr><td>${dm(pd(s.em.slice(0,10)))}</td><td>${esc(s.t)}</td><td>${esc(s.v||'—')}</td><td>${esc(s.txt)}</td><td>${esc(rdb?who(s.quem):'—')}</td><td>${dtn&&rdb?`<select data-sugst="${esc(s.id)}">${Object.entries(SUGEST).map(([k,v])=>`<option value="${k}"${k===s.est?' selected':''}>${v}</option>`).join('')}</select>`:esc(SUGEST[s.est]||'Nova')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Ainda não há sugestões.</p>'}
+function openModal(html){let m=$('#modal');if(!m){m=document.createElement('div');m.id='modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');document.body.appendChild(m)}m.innerHTML=`<div class="mbox">${html}</div>`;m.hidden=false;setTimeout(()=>m.querySelector('textarea,input,select,button')?.focus(),30)}
+function closeModal(){const m=$('#modal');if(m)m.hidden=true}
+function sugForm(){openModal(`<h3>Enviar uma sugestão</h3><p class="hint">Problemas, ideias ou dúvidas sobre o planeador. A Direção Técnica vê todas as sugestões em «Política técnica».</p><form id="sugForm"><label>Tipo<select name="t"><option>Problema</option><option>Ideia</option><option>Dúvida</option></select></label><label>Descrição<textarea name="txt" rows="5" maxlength="1500" required placeholder="O que aconteceu ou o que propõe? Em que passo?"></textarea></label><p class="hint">Página atual: ${esc(document.getElementById('vtitle')?.textContent||CURV)}</p><div class="btns"><button class="sm" type="submit">Enviar</button><button class="sec sm" type="button" data-mclose="1">Cancelar</button></div></form>`)}
+async function sugSave(f){const fd=new FormData(f);const o={t:fd.get('t'),txt:String(fd.get('txt')||'').trim().slice(0,1500),v:document.getElementById('vtitle')?.textContent||CURV,quem:ME||null,em:new Date().toISOString(),est:'nova'};if(!o.txt)return;
+ if(rdb){try{await rdb.collection('sugestoes').doc(uid()).set(o);TOAST.textContent='Sugestão enviada. Obrigado!'}catch(e){TOAST.textContent='Não foi possível enviar (sem permissão ou sem ligação).';return}}else{const L=localSugs();L.unshift({...o,id:uid()});try{localStorage.setItem('fpn-sugestoes',JSON.stringify(L.slice(0,200)))}catch(e){}TOAST.textContent='Sugestão guardada neste browser.'}
+ closeModal();renderSugs()}
+document.addEventListener('submit',ev=>{if(ev.target.id==='sugForm'){ev.preventDefault();sugSave(ev.target)}});
+/* ---- novidades ---- */
+const NOVID=[
+ {v:'1.4',d:'08/12/2026',i:['Botão de sugestões e esta página de novidades','Perfil Nadador: o nadador vê a sua sessão no telemóvel e envia o RPE e o bem-estar','Planeador mais rápido com muitos nadadores (testado com 150 nadadores em 10 grupos)']},
+ {v:'1.3',d:'08/12/2026',i:['Seletor de grupo e de plano no topo','Ajuste individual dentro do plano do grupo (% de volume, máximo de sessões)','Perfis e permissões; estados Rascunho, Em revisão e Aprovado','Ocupação da piscina por pistas, comparação entre épocas, mapa semanal A3 e guia de utilização']},
+ {v:'1.2',d:'07/12/2026',i:['Página Hoje, folha de piscina e registo rápido do grupo','Copiar planos e sessões, arrastar tarefas-tipo, desfazer e cópias de segurança','Relatórios com capa, índice e legenda; planograma editável; vista do nadador; cores dos grupos']},
+ {v:'1.1',d:'07/12/2026',i:['Plano próprio para cada grupo de treino','Sessões completas de cada microciclo e relatório completo dos 9 passos (Word e PDF)']},
+ {v:'1.0',d:'05/12/2026',i:['Taper segundo Mujika (2009): formas, sobrecarga, duas fases, viagem, calor e altitude']}];
+function novSeen(){try{return localStorage.getItem('fpn-novidades')||''}catch(e){return ''}}
+function renderNovBadge(){const b=$('#novBtn');if(b)b.classList.toggle('novnew',novSeen()!==NOVID[0].v)}
+function novShow(){openModal(`<h3>Novidades do planeador</h3>${NOVID.map(n=>`<h4>Versão ${n.v} <span class="hint">${n.d}</span></h4><ul>${n.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<div class="btns"><button class="sm" type="button" data-mclose="1">Fechar</button></div>`);try{localStorage.setItem('fpn-novidades',NOVID[0].v)}catch(e){}renderNovBadge()}
+function f4Click(t){if(t.id==='sugBtn'){sugForm();return true}if(t.id==='novBtn'){novShow();return true}if(t.dataset.mclose){closeModal();return true}return false}
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#modal')&&!$('#modal').hidden)closeModal()});
+document.addEventListener('click',ev=>{if(ev.target.id==='modal')closeModal()});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.sugst&&rdb&&myRole().p==='dtn'){rdb.doc('sugestoes/'+t.dataset.sugst).update({est:t.value}).catch(()=>{TOAST.textContent='Sem permissão.'})}
+ if(t.dataset.pfa){const v=(DB.fpn.perfis||{})[t.dataset.pfa];if(v&&myRole().p==='dtn'){v.aid=t.value;save(false);pushPol();renderPerfis()}}
+ if(t.id==='selfRegSlot'){}});
+function renderFlowAll(){const W=PLAN.weeks;enforceNad();myRegSub();coachSubs();sugSub();renderSugs();renderNovBadge();renderGpBar();$('#gpBar').insertAdjacentHTML('beforeend',ajBar());renderApBar();renderAprCmp();renderSeasonCmp();{const b=document.querySelector('#gpBar .gpbar');if(b&&S.grupo)b.style.borderLeftColor=gcol(S.grupo);const dt=$('#athDot');if(dt){dt.style.background=gcol(S.grupo);dt.title='Grupo: '+(S.grupo||'—')}}renderMesoDrag();renderHoje();renderAtleta();renderBackups();renderDock();undoBase();setTimeout(applyRO,0);renderMacModel();renderGroups();renderMxEd();renderDist();renderTaperEval();
  if($('#pgMacro'))$('#pgMacro').innerHTML=pgHTML(W);if($('#pgCal'))$('#pgCal').innerHTML=pgHTML(W,{short:1});
  if($('#pgLegend'))$('#pgLegend').innerHTML=pgLegendHTML();if($('#microLegend'))$('#microLegend').innerHTML='<b>Tipos de microciclo:</b> '+pgLegendHTML();
  if($('#macroTab'))$('#macroTab').innerHTML=W.length?blocksHTML([{table:macroTable(macros())}]):'';
@@ -2275,7 +2347,7 @@ function sampleReg(){const W=PLAN.weeks,out=[];let seed=7+S.a.nome.length;const 
 
 let RENDERING=0;
 function all(){RENDERING++;try{all0()}finally{RENDERING--}}
-function all0(){DB.atletas.forEach(x=>{norm(x);if(x.sample&&!x.kmCal){x.kmCal=1;withAth(x,()=>{PLAN=buildPlan();if(PLAN.peakSug)x.a.km=PLAN.peakSug})}if(x.reg==null)withAth(x,()=>{PLAN=buildPlan();x.reg=sampleReg()});if(x.sample&&!x.well.length&&!x.wellDone){x.wellDone=1;let sd0=x.a.nome.length*13;const rnd=()=>{sd0=(sd0*9301+49297)%233280;return sd0/233280};for(let i=34;i>=1;i--){const t=TODAY-i*DAY,hi=i<=3&&x===DB.atletas[0];x.well.push({d:iso(t),sono:cl(Math.round(2+rnd()*2+(hi?2:0)),1,7),str:cl(Math.round(2+rnd()*2),1,7),fad:cl(Math.round(3+rnd()*1.5+(hi?2:0)),1,7),dom:cl(Math.round(2+rnd()*2+(hi?1:0)),1,7),fcr:Math.round(48+rnd()*4+(hi?7:0)),hrv:+(78+rnd()*12-(hi?22:0)).toFixed(1),peso:+(+(x.f.peso||70)+rnd()*.8-.4).toFixed(1)})}}});
+function all0(){FPNV=JSON.stringify(DB.fpn)+'|'+TODAY;DB.atletas.forEach(x=>{norm(x);if(x.sample&&!x.kmCal){x.kmCal=1;withAth(x,()=>{PLAN=buildPlan();if(PLAN.peakSug)x.a.km=PLAN.peakSug})}if(x.reg==null)withAth(x,()=>{PLAN=buildPlan();x.reg=sampleReg()});if(x.sample&&!x.well.length&&!x.wellDone){x.wellDone=1;let sd0=x.a.nome.length*13;const rnd=()=>{sd0=(sd0*9301+49297)%233280;return sd0/233280};for(let i=34;i>=1;i--){const t=TODAY-i*DAY,hi=i<=3&&x===DB.atletas[0];x.well.push({d:iso(t),sono:cl(Math.round(2+rnd()*2+(hi?2:0)),1,7),str:cl(Math.round(2+rnd()*2),1,7),fad:cl(Math.round(3+rnd()*1.5+(hi?2:0)),1,7),dom:cl(Math.round(2+rnd()*2+(hi?1:0)),1,7),fcr:Math.round(48+rnd()*4+(hi?7:0)),hrv:+(78+rnd()*12-(hi?22:0)).toFixed(1),peso:+(+(x.f.peso||70)+rnd()*.8-.4).toFixed(1)})}}});
  applyZoneColors();PLAN=buildPlan();save(false);renderHints();renderKpis();renderChart();renderLegend();renderRecs();renderGrid();renderWeek();renderRitmos();renderControlo();renderFicha();if(CURV==='equipa')renderEquipa();renderFontes();renderPolExtras();renderZcfg();renderTlib();renderAthBar();if(CURV==='tarefas')renderTasks();renderFlowAll()}
 function edited(){if(permGuard())return;gpEdited();undoPush();autoBackup();dirtyAt=Date.now();save();all()}
 
@@ -2286,7 +2358,7 @@ function route(){const h=(location.hash||'#hoje').slice(1),v=VIEWS.includes(h)?h
  const na=document.querySelector(`#nav a[href="#${v}"] .lt`);if(na)$('#vtitle').textContent=na.textContent;closeSide();if(v==='tarefas')renderTasks();
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- if(v==='plano')renderChart();if(v==='semana')renderWeek();if(v==='controlo')renderBan();if(v==='ritmos')renderLac();if(v==='ficha')renderProg();document.body.dataset.v=v;if(v==='equipa')renderEquipa();if(v==='hoje')renderHoje();if(v==='atleta')renderAtleta();if(v==='semana')renderDock();if(v==='dados')renderBackups();if(v==='fontes')renderPerfis();setTimeout(applyRO,0)}
+ if(v==='plano')renderChart();if(v==='semana')renderWeek();if(v==='controlo')renderBan();if(v==='ritmos')renderLac();if(v==='ficha')renderProg();document.body.dataset.v=v;if(v==='equipa')renderEquipa();if(v==='hoje')renderHoje();if(v==='atleta')renderAtleta();if(v==='semana')renderDock();if(v==='dados')renderBackups();if(v==='fontes'){renderPerfis();renderSugs()}setTimeout(applyRO,0);if(nadMode()&&v!=='atleta')setTimeout(enforceNad,0)}
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 $('#scrim').addEventListener('click',closeSide);
 function switchAth(id){const x=DB.atletas.find(a=>a.id===id);if(!x)return;gpOnSwitch(x);S=x;DB.cur=id;loadStep(S.steps.length?S.steps.length-1:-1);renderForm();save(false);all()}
@@ -2326,6 +2398,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(RENDERING)return;
 document.addEventListener('click',ev=>{const c=ev.target.closest('[data-wi]');if(c&&!ev.target.closest('button')){S.sel=+c.dataset.wi;save(false);location.hash='semana';return}});
 document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;
  if(mxClick(t))return;
+ if(f4Click(t))return;
  if(f3Click(t))return;
  if(impClick(t))return;
  if((t.id==='gpDetach'||t.id==='gpFollow'||t.id==='gpRestore')&&!canEditX(S)){TOAST.textContent='Sem permissão para alterar este plano.';return}
